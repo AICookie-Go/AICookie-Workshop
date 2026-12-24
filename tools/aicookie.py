@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from host_cc import host_command, python_command
 import time
 
 import new_play
@@ -32,7 +33,7 @@ def doctor(activate=False):
             "path_note": PATH_NOTE,
             "idf_path": env.get("IDF_PATH"), "idf_tools_path": env.get("IDF_TOOLS_PATH"),
             "expected_idf": VERSION, "practice_build": status, "idf": detail, "m1_installable": False,
-            "workbuddy": "python3 workbuddy.py --help", "device_tests": "NOT RUN"}
+            "workbuddy": f"{python_command()} workbuddy.py --help", "device_tests": "NOT RUN"}
 
 
 def idf_step(cmd, env):
@@ -137,7 +138,7 @@ def run_tests():
     with tempfile.TemporaryDirectory(prefix="aicookie-host-") as temp:
         for name, flags in cases.items():
             binary = Path(temp) / (name + (".exe" if os.name == "nt" else ""))
-            subprocess.run([CC, "-std=c11", "-Wall", "-Wextra", "-Werror", *flags,
+            subprocess.run([*host_command(CC), "-std=c11", "-Wall", "-Wextra", "-Werror", *flags,
                             f"tests/{name}.c", "-o", str(binary)], cwd=ROOT, check=True)
             subprocess.run([str(binary)], cwd=ROOT, check=True)
             print(name, "PASS")

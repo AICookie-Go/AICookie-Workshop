@@ -1,0 +1,3 @@
+tools/lite/*.json text eol=lf
+tools/lite/*.txt text eol=lf
+tools/workshop.sh text eol=lf

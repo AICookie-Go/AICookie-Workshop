@@ -1,0 +1,67 @@
+{
+  "version": "0.2.0",
+  "target": "esp32s3",
+  "idf": "6.0.1",
+  "platforms": {
+    "macos-arm64": {
+      "python": {
+        "file": "python-macos-arm64.tar.gz",
+        "bytes": 20024368,
+        "sha256": "7089d127a9933d860b3e4ae704234c664d2713825f27c0c6b89dd399adabbdf6",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260414/cpython-3.11.15%2B20260414-aarch64-apple-darwin-install_only_stripped.tar.gz"
+      },
+      "idf": {
+        "file": "idf-6.0.1.tar.xz",
+        "bytes": 24354344,
+        "sha256": "73280f5d9c441ed0be394288954c51aad9253077446338bb01591e6c792e57cd"
+      },
+      "xtensa": {
+        "file": "xtensa-macos-arm64.tar.xz",
+        "bytes": 45893896,
+        "sha256": "bf56023c31f4a457ac14ac30912b527b6419b77cec71b487bbe017e57a0fcf9b"
+      },
+      "zig": {
+        "file": "zig-macos-arm64.tar.xz",
+        "bytes": 45903552,
+        "sha256": "39f3dc5e79c22088ce878edc821dedb4ca5a1cd9f5ef915e9b3cc3053e8faefa",
+        "folder": "zig-aarch64-macos-0.14.1",
+        "url": "https://ziglang.org/download/0.14.1/zig-aarch64-macos-0.14.1.tar.xz"
+      },
+      "wheels": {
+        "file": "wheels-macos-arm64.tar.xz",
+        "bytes": 64862404,
+        "sha256": "13c85eb0de2352ce776588db845ea9d35717fa4dd8aabcc95625342b3b62baae"
+      }
+    },
+    "windows-x64": {
+      "python": {
+        "file": "python-windows-x64.tar.gz",
+        "bytes": 25595365,
+        "sha256": "71ffdf290e0483f0881e02518ecb9cedb449807856ae7dc76aa630e5acd00919",
+        "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260414/cpython-3.11.15%2B20260414-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+      },
+      "idf": {
+        "file": "idf-6.0.1.tar.xz",
+        "bytes": 24354344,
+        "sha256": "73280f5d9c441ed0be394288954c51aad9253077446338bb01591e6c792e57cd"
+      },
+      "xtensa": {
+        "file": "xtensa-windows-x64.tar.xz",
+        "bytes": 56669324,
+        "sha256": "358974c5d4147ea13dea8387f5c11c797519fe7abc06338359d460a1ee294afc"
+      },
+      "zig": {
+        "file": "zig-windows-x64.zip",
+        "bytes": 82229343,
+        "sha256": "554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c",
+        "folder": "zig-x86_64-windows-0.14.1",
+        "url": "https://ziglang.org/download/0.14.1/zig-x86_64-windows-0.14.1.zip"
+      },
+      "wheels": {
+        "file": "wheels-windows-x64.tar.xz",
+        "bytes": 48792848,
+        "sha256": "10be58dcce32cecd37392852c304e70c82ff4968a3428b63891cc476d4863a36"
+      }
+    }
+  }
+}

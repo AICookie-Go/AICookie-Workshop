@@ -71,6 +71,10 @@ def generate(kit, out, title=None, chart=None, play_source=None):
             'idf_component_register(SRCS "game0_main.c" "play.c" "sound.c"\n'
             '    INCLUDE_DIRS "." PRIV_REQUIRES game_sdk esp_timer esp_driver_i2s)\n')
         metadata = dict(kind="source", source_sha256=hashlib.sha256(code).hexdigest())
+    if os.getenv("AICOOKIE_LITE"):
+        # The offline archive has esp_codec_dev, without the registry's namespace.
+        cmake = main / "CMakeLists.txt"
+        cmake.write_text(cmake.read_text().replace("PRIV_REQUIRES game_sdk", "PRIV_REQUIRES esp_codec_dev game_sdk"))
     shutil.copytree(RUNTIME, main / "play_runtime")
     sdk = out / "game_sdk"
     display = sdk / "game_display.c"

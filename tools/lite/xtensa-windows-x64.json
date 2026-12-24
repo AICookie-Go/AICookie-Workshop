@@ -1,0 +1,33 @@
+{
+  "platform": "windows-x64",
+  "target": "esp32s3",
+  "toolchain": "esp-15.2.0_20251204",
+  "tools_json": "https://github.com/espressif/esp-idf/blob/v6.0.1/tools/tools.json",
+  "upstream": {
+    "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-15.2.0_20251204/xtensa-esp-elf-15.2.0_20251204-x86_64-w64-mingw32.zip",
+    "sha256": "efa1e337b5f64239674bf755b767969cbba7f4e66fe7c6ab8d19b650f56012a9",
+    "bytes": 408348988
+  },
+  "input_kind": "upstream",
+  "input_sha256": "efa1e337b5f64239674bf755b767969cbba7f4e66fe7c6ab8d19b650f56012a9",
+  "input_bytes": 408348988,
+  "file": "xtensa-windows-x64.tar.xz",
+  "bytes": 56669324,
+  "sha256": "358974c5d4147ea13dea8387f5c11c797519fe7abc06338359d460a1ee294afc",
+  "files": 3260,
+  "file_bytes": 383623616,
+  "license_directories": [
+    "binutils",
+    "crosstool-ng",
+    "gcc",
+    "gmp",
+    "isl",
+    "mpc",
+    "mpfr",
+    "newlib",
+    "picolibc",
+    "zlib",
+    "zstd"
+  ],
+  "packer_sha256": "984b95c2d2900fe6be70a96060cde3dded8331b6f7e5320b06d2641b24b56414"
+}

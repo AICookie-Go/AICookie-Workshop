@@ -1,8 +1,12 @@
 # 用 WorkBuddy 或 Codex 做第一个作品
 
-在编程工具里选一个电脑上的工作目录。已下载仓库时选择同时包含 `AGENTS.md` 和 `workbuddy.py` 的文件夹。已有项目无需再下载。第一次从空目录开始，复制[首页指令](README.md#复制给-ai)即可。没写想法时，助手会先问你。
+**会前只需装 WorkBuddy，打开试着说句话。** 现场从组织方领取[与电脑系统匹配的 AICookie-Workshop ZIP](docs/offline.md#收到-zip-后)，解压到一个新文件夹，再让 WorkBuddy 打开含 `AGENTS.md`、`workbuddy.py` 和 `tools/` 的那一层。不要从压缩包内直接打开某个文件。参与者无需 GitHub 账号。
+
+先发[首页指令](README.md#复制给-ai)。让助手准备工具。遇到需要本人确认的系统弹窗时，再按提示处理。等助手分别说明 **S3 编译验证** 和 **电脑试玩检查** 的结果。缺工具时看[第一次准备电脑](#第一次准备电脑)。
 
 ## 第一次说什么
+
+两项通过后，告诉助手你想做什么。比如下面这句。
 
 > 做一个九宫格点灯游戏，方向键移动，A 翻转当前灯和相邻灯，全部亮起就赢，B 重开。请按 AGENTS.md 直接实现并启动本机试玩。
 
@@ -18,33 +22,49 @@
 
 ## 换一个 AI 继续改
 
-在原工程根目录让 AI 执行下面的命令，换成你的实际文件名。
+在原工程根目录让 AI 执行下面的命令，换成你的实际文件名。Windows 将 `bash tools/workshop.sh` 替换为 `& .\tools\workshop.ps1`。
 
 ```sh
-python3 tools/creator.py handoff ideas/my-star.c
+bash tools/workshop.sh run tools/creator.py handoff ideas/my-star.c
 ```
 
 命令会打印一段可复制的指令，包含相对路径、当前源码和接口的 SHA-256。它不包含源码正文，也不会上传文件。让新助手打开**同一份本地工程**，粘贴这段话，在最后补充修改要求，例如“每接五颗星，奖励一次漏接机会，其他规则不动”。若文件已变，先核对最新版本。
 
-换电脑前先[备份自己的源码、用例和素材](docs/development/project-handoff.md#备份作品)。运行 `python3 tools/creator.py version` 查工具链版本，从[版本记录](iterations/README.md)取得同版仓库，按[恢复步骤](docs/development/project-handoff.md#换电脑后恢复)继续。下载官方 ZIP 无法找回本机作品。
+换电脑前先[备份自己的源码、用例和素材](docs/development/project-handoff.md#备份作品)。查看 `iterations/VERSION`，向组织者领取适合新电脑系统的同版活动包，在新电脑准备好工具后[恢复作品](docs/development/project-handoff.md#换电脑后恢复)。新 ZIP 不含你的个人作品。
 
 ## 第一次准备电脑
 
-告诉 AI「请按仓库的电脑试玩环境教程检查这台电脑，只准备源码试玩需要的工具，完成后继续刚才的作品」。已有工具可以复用。需要安装时按提示确认系统权限，助手负责复查。没有 Python 也能按 [Mac 和 Windows 教程](docs/development/engineering/host-setup.md)开始。
+普通参与者只需发送[首页指令](README.md#复制给-ai)。如果想自己操作，在解压后的工程根目录选择一行。
+
+| 系统 | 首次安装或复用 | 核对环境 |
+| --- | --- | --- |
+| Mac（Apple 芯片） | `bash tools/workshop.sh setup` | `bash tools/workshop.sh doctor` |
+| Windows x64（PowerShell） | `& .\tools\workshop.ps1 setup` | `& .\tools\workshop.ps1 doctor` |
+
+首次准备使用活动包里的 S3 Lite，在个人目录准备 Python 和构建工具。助手要分开告诉你两件事。
+
+- **S3 编译验证**会试着编译一个最小程序。通过说明工具能编译这个程序。它不能直接安装到掌机。
+- **电脑试玩检查**会确认这台电脑能不能编译、链接和运行 C 程序。如果少了电脑的 C 编译器，按[电脑试玩环境](docs/development/engineering/host-setup.md)补缺，再检查这一项。
+
+如果提示找不到资源或校验不符，请保留原文件，把出错步骤、系统和包版本告诉组织者，按[活动包说明](docs/offline.md)补齐。续改时已有工具可以直接复用。
 
 ## 自己跑一遍
 
-首次试玩需要 Python 3.9+、本机 C 编译器和现代浏览器。macOS 可用 Xcode 命令行工具，Linux 可用 GCC，Windows 可尝试 MinGW-w64 GCC，把示例的 `python3` 换为 `py -3`。Windows 的完整交互流程仍待实机验证。不需要账号、设备、ESP-IDF 或额外的 npm 包。
+首次准备完成后，在同一个工程根目录用本机浏览器试玩秒表。按 A 开始，再按一次暂停，按 B 清零。
+
+**Mac（Apple 芯片）**
 
 ```bash
-python3 tools/creator.py doctor
-python3 tools/creator.py list
-python3 tools/creator.py new my-star --from-example falling_star
-python3 tools/creator.py check ideas/my-star.c
-python3 workbuddy.py ideas/my-star.c
+bash tools/workshop.sh run workbuddy.py examples/original/stopwatch.c
 ```
 
-同名时停止，原文件不变。已经创建过的作品从检查命令继续。左右移动接星星，漏三颗结束，按 A 重开。编译和玩法结果分别记录。这个程序直接运行本机 C 代码，没有隔离沙箱，只使用自己信任的源码。
+**Windows x64（PowerShell）**
+
+```powershell
+& .\tools\workshop.ps1 run workbuddy.py examples/original/stopwatch.c
+```
+
+想改成自己的作品，可说“请把秒表另存为我的作品，增加一次计时记录，保留原示例”。同名时先选新名字。程序会在本机执行 C 代码，只使用可信源码。
 
 想单独核对逻辑，可让助手按[作品测试说明](docs/development/behavior-tests.md)执行本机回放。结果与浏览器实际试玩分别记录。
 
@@ -52,7 +72,7 @@ python3 workbuddy.py ideas/my-star.c
 
 | 情况 | 处理方式 |
 | --- | --- |
-| GitHub 暂时不可用 | 使用完整[离线包](docs/offline.md)。编译工具须已准备好。模型服务需要单独的网络连接 |
+| 无法访问 GitHub | 使用组织方的[活动包](docs/offline.md)。若还缺资源，请组织者协助。WorkBuddy 对话仍需联网 |
 | 没有自动开网页 | 打开终端实际输出的本机网址，确认能按键和看到变化 |
 | 端口已占用 | 不结束其他人的进程。在命令末尾加 `--port 0`，使用新地址 |
 | 改完仍是旧版 | 保存后在自己的运行终端按 Ctrl+C，再用原命令、同端口加 `--no-open` 启动。原源码页会重新连接。必要时手动刷新 |

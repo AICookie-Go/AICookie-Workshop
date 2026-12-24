@@ -1,14 +1,39 @@
 # M1 固件环境准备
 
+## 现场先验证 S3 Lite
+
+**参加工作坊先看这里。** 会前只需装 WorkBuddy。现场按[活动包说明](../../offline.md)打开解压目录，让助手在根目录选一行执行。普通参与者无需访问私有仓库，也无需手动安装完整版 ESP-IDF。
+
+| 本机系统 | 首次安装或复用 | 已装好时检查 |
+| --- | --- | --- |
+| Apple 芯片 Mac | `bash tools/workshop.sh setup` | `bash tools/workshop.sh doctor` |
+| Windows x64 PowerShell | `& .\tools\workshop.ps1 setup` | `& .\tools\workshop.ps1 doctor` |
+
+`setup` 使用个人目录中的 Python 和构建工具，验证最小 ESP32-S3 程序能否编译，并另查本机 C11 工具。两项都通过后，返回[工作坊引导](../../../create/index.md#先听创意)。续改直接用 `run`，不重复安装。只有电脑 C 编译器未通过时，按[电脑试玩环境](host-setup.md)修复该项。
+
+缺少同版资源或校验不符时，请组织者核对活动包，保留已有环境和作品。不要自行改用其他板型的 SDK。验证用的小程序不能安装到 M1。正式出包仍需匹配的[板级 SDK](../../../sdk/m1/README.md)，本版尚未提供。
+
+## 需要正式 M1 应用时
+
 **适用时机**　第一次准备 M1 出包、换机或构建工具报错。工具已就绪可直接到[构建与测试](build-and-test.md#生成独立应用)。只想玩源码请看[电脑试玩](host-setup.md)，手上已有 BIN 直接去[固件预览](simulator-testing.md#预览已有-bin)。
 
 ## 先检查现有环境
 
-助手先确认正在操作创作者的电脑还是远端环境，记录系统、架构、终端、项目版本和当前改动。已有 Git 工程可运行 `git status --short --branch`，没有 Git 可用[源码 ZIP](../../offline.md)。保留 `ideas/`、原工程、其他版本的工具和代理设置。远端检查结果只能说明远端状态。
+助手先确认正在操作创作者的电脑还是远端环境，记录系统、架构、终端、项目版本和当前改动。已有 Git 工程可运行 `git status --short --branch`，没有 Git 时核对[本机系统对应的活动 ZIP](../../offline.md#收到-zip-后)。保留 `ideas/`、原工程、其他版本的工具和代理设置。远端检查结果只能说明远端状态。
 
 **只检查时不安装。** 需要安装时，先说明缺项、来源、影响范围及所需权限，按现有授权执行。只在必要时请创作者确认系统弹窗或授权。核验发行方和对应版本的签名或校验值，拒绝不匹配的包。不要写永久 PATH、覆盖其他工具链或降低系统安全策略。
 
-从仓库根目录执行下面的检查。Windows 使用 `py -3` 或已验证的 Python。若没有可用的 Python，先核对仓库里的 [M1 套件](../../../sdk/m1/README.md)是否已提供。只为 M1 出包且套件尚未提供时，到此说明原因，避免无效安装。有套件但缺 Python 时先复用已有解释器，或按 [Mac](host-setup.md#macos) 或 [Windows](host-setup.md#windows) 的 Python 小节补齐，无需先跑源码试玩。
+已准备现场工具时，从根目录选择本机对应的命令。
+
+```bash
+bash tools/workshop.sh run tools/m1_play/flow.py doctor --target build
+```
+
+```powershell
+& .\tools\workshop.ps1 run tools/m1_play/flow.py doctor --target build
+```
+
+维护者已有独立的完整开发环境时，可在激活的终端直接执行下面的等效检查。Windows 使用 `py -3` 或匹配环境中的 Python。只为 M1 出包且尚未取得 SDK 时，先核对本地 `sdk/m1/`，无需为缺少的 SDK 另装工具。
 
 ```sh
 python3 tools/m1_play/flow.py doctor --target build
@@ -33,7 +58,7 @@ python3 tools/m1_play/flow.py doctor --target build
 
 当前[探测工具](../../../tools/idf_env.py)读取根目录练习配置 [project.json](../../../project.json) 的 IDF 6.0.1。正式 M1 所需版本以匹配的 SDK 为准。预检通过仅说明当前工具能找到符合探测条件的环境。若版本要求不同，保留已有安装，待匹配工具就绪后再构建。
 
-以下仅适用于准备或修复 IDF 6.0.1。需要 Python 3.10 或更高，具体支持范围还取决于 EIM 版本和安装方式。优先使用匹配的独立 Python 环境。
+以下仅供维护者或明确需要完整 ESP-IDF 6.0.1 的开发者使用。工作坊首次安装直接走[现场验证](#现场先验证-s3-lite)。需要 Python 3.10 或更高，具体支持范围还取决于 EIM 版本和安装方式。优先使用匹配的独立 Python 环境。
 
 ### 查找与复用
 

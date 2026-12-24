@@ -30,14 +30,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          name="AICookie-Demoday-${GITHUB_SHA:0:12}.zip"
+          name="AICookie-Workshop-source-${GITHUB_SHA:0:12}.zip"
           mkdir -p "$RUNNER_TEMP/offline"
-          git archive --format=zip --prefix=AICookie-Demoday/ -o "$RUNNER_TEMP/offline/$name" HEAD
+          git archive --format=zip --prefix=AICookie-Workshop-source/ -o "$RUNNER_TEMP/offline/$name" HEAD
           cd "$RUNNER_TEMP/offline"
           sha256sum "$name" > "$name.sha256"
           sha256sum --check "$name.sha256"
           python3 -m zipfile -e "$name" "$RUNNER_TEMP/unpacked"
-          cd "$RUNNER_TEMP/unpacked/AICookie-Demoday"
+          cd "$RUNNER_TEMP/unpacked/AICookie-Workshop-source"
           python3 tools/creator.py doctor
           python3 tools/creator.py new my-first
           python3 tools/creator.py check ideas/my-first.c
@@ -46,7 +46,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: creator-offline-${{ github.sha }}
+          name: workshop-source-${{ github.sha }}
           path: ${{ runner.temp }}/offline/*
           if-no-files-found: error
           compression-level: 0

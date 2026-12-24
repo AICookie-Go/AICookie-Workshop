@@ -127,6 +127,11 @@ def resolve_idf(*, activate=True):
 
 
 def _resolve(activate):
+    if os.getenv("AICOOKIE_LITE"):
+        # Keep workshop builds inside the verified, pinned kit.
+        env = os.environ.copy()
+        env.pop("CC", None)
+        return _verify(Path(sys.executable), env)
     errors = []
     if os.environ.get("IDF_PATH"):
         venv = os.environ.get("IDF_PYTHON_ENV_PATH")

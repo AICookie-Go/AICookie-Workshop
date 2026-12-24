@@ -1,23 +1,33 @@
 # AICookie 首次创作指南
 
-供尚未准备好工程的编程助手使用。先看作者选定的目录及项目子目录。如果已有工程或解压好的离线包，直接进入其中，按本地 README.md 和 AGENTS.md 继续。已有作品优先保留，避免重新下载。
-
-## 已经知道要做什么
-
-用户若只想试玩现成示例、诊断环境或预览已有 BIN，就沿用该任务。已有工程按本地 README 的入口表选一行，跳过新建作品。目标仅为固件时，从该行直接进入环境、构建或预览，不运行源码试玩检查。仅预览固件时不要求取得作品源码或安装 ESP-IDF。一次任务结束后不主动进入下一阶段。
-
-## 先听创意
-
-用户没有说明想做什么时，只问“你想用 AICookie 做个什么游戏或小工具？”然后等回答。暂不下载或创建文件。已有需求就沿用原话、交互和限制，关键目标不清时才追问。用户只想讨论时先讨论。
+这是 AICookie-Workshop 活动包中的本地指令。组织者按电脑系统提供[对应的活动 ZIP](../docs/offline.md#收到-zip-后)，参与者会前只需装 WorkBuddy。现场第一次使用按下面的顺序进行。已有环境可复用，已有作品先保护。
 
 ## 取得一次工程
 
-1. 没有工程时，由助手在作者的工作目录运行 `git clone https://github.com/AICookie-Go/AICookie-Demoday.git`。没有 Git 可用[源码 ZIP](https://github.com/AICookie-Go/AICookie-Demoday/archive/refs/heads/main.zip)。使用新的子目录，不覆盖同名文件或已有工程。网络不通就优先用作者提供的可信离线包。
-2. 确认根目录含 `workbuddy.py`、`AGENTS.md` 和 `tools/creator.py`。记录实际提交号或 ZIP 摘要。遇到旧版或仅有个人源码，先保留原件，按匹配版本在旁边准备工程。
-3. 进入本地工程，明确读取 README.md 入口表和 AGENTS.md。按本地版本操作。首次源码试玩按 [环境技能](../skills/play-setup/SKILL.md)检查并复用 Python 3.9+、C11 编译器和浏览器。无 Python 也可以从 `bash tools/setup-host.sh` 或 Windows 的 `powershell -NoProfile -File .\tools\setup-host.ps1` 开始。缺项时由助手按[环境教程](../docs/development/engineering/host-setup.md)说明影响、按授权安装、复验并继续创作。普通试玩无需登录、绑定设备、全局安装技能或配置 ESP-IDF。
+1. 在作者选定的解压目录确认同一层有 `README.md`、`AGENTS.md`、`workbuddy.py` 和 `tools/`。若只有活动 ZIP，解压到新目录。普通源码 ZIP 缺少 S3 Lite 大文件。找不到活动包时请作者向组织者领取，勿下载其他工程、索要私仓权限或覆盖已有文件夹。
+2. 阅读本地 [README](../README.md#我从哪里开始) 和 [AGENTS](../AGENTS.md)。记录 `iterations/VERSION`，查看已有 `ideas/`。同一台电脑正常续改直接使用原路径。作者只要求某项检查、试玩或预览时按[专项任务](#已经知道要做什么)处理。
+
+## 现场先准备环境
+
+按[环境技能](../skills/play-setup/SKILL.md)选择本机对应的一条命令，从解压后的根目录执行。无需参与者提前安装 Python 或 Git。
+
+| 系统 | 首次安装或复用 | 已安装时核对 |
+| --- | --- | --- |
+| Apple 芯片 Mac | `bash tools/workshop.sh setup` | `bash tools/workshop.sh doctor` |
+| Windows x64 PowerShell | `& .\tools\workshop.ps1 setup` | `& .\tools\workshop.ps1 doctor` |
+
+先确认 S3 Lite 能编译最小 ESP32-S3 程序，再核对本机 C11 编译、链接、运行结果。报告两项实际结果，不能把环境探针当作正式 M1 应用。缺包、平台不匹配或摘要错误时按[活动包说明](../docs/offline.md)处理。只有本机 C 工具出错时按[电脑试玩环境](../docs/development/engineering/host-setup.md)补缺。已通过的步骤不重做。
+
+## 先听创意
+
+环境通过后，如果作者还没说创意，只问“你想用 AICookie 做个什么游戏或小工具？”等作者回答再创建文件。已收到的创意直接沿用，关键目标不清时再问。
+
+## 已经知道要做什么
+
+作者只想讨论时先讨论。只想试玩示例、诊断工具、构建 M1 或预览已有 BIN 时，在本地 [入口表](../README.md#我从哪里开始)选择对应任务，不重复安装或创建作品。仅预览 BIN 不依赖作品源码和编译器。仅准备环境时，给出结果后停止。
 
 ## 交给本地工程
 
-新作按本地规则完成一版可操作的作品。打开原工作台，验证一次输入和反馈，告诉作者源码在哪、怎么玩、哪些未验证。不能操作浏览器时给出实际启动地址，标明交互待验。默认不上传、不发布、不操作设备。
+新作按[创作规则](../AGENTS.md#本地作品)存入 `ideas/`。修改已有作品先保存可恢复副本，保留其他作品和测试。用现场入口的 `run` 运行本机试玩，验证一次输入和反馈。告诉作者源码在哪、怎么玩、哪些未验证。不能操作浏览器时给出本机地址，标明交互待验。默认不上传、不发布、不操作设备。
 
 下一次直接打开同一工程，说“继续改……”或“再做一个……”。无需重复本指南。

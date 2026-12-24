@@ -1,0 +1,33 @@
+{
+  "platform": "macos-arm64",
+  "target": "esp32s3",
+  "toolchain": "esp-15.2.0_20251204",
+  "tools_json": "https://github.com/espressif/esp-idf/blob/v6.0.1/tools/tools.json",
+  "upstream": {
+    "url": "https://github.com/espressif/crosstool-NG/releases/download/esp-15.2.0_20251204/xtensa-esp-elf-15.2.0_20251204-aarch64-apple-darwin.tar.xz",
+    "sha256": "68d3fb1e75c6bb1b88c6a2c74977abd51efd09b560a99149bafdcf403cb21941",
+    "bytes": 171304492
+  },
+  "input_kind": "research-core",
+  "input_sha256": "2974123480c1fc0ae740ac4e5deedf9c7a6b69e4e3b4561344389fccc978efba",
+  "input_bytes": 50574964,
+  "file": "xtensa-macos-arm64.tar.xz",
+  "bytes": 45893896,
+  "sha256": "bf56023c31f4a457ac14ac30912b527b6419b77cec71b487bbe017e57a0fcf9b",
+  "files": 3260,
+  "file_bytes": 288066555,
+  "license_directories": [
+    "binutils",
+    "crosstool-ng",
+    "gcc",
+    "gmp",
+    "isl",
+    "mpc",
+    "mpfr",
+    "newlib",
+    "picolibc",
+    "zlib",
+    "zstd"
+  ],
+  "packer_sha256": "984b95c2d2900fe6be70a96060cde3dded8331b6f7e5320b06d2641b24b56414"
+}

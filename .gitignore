@@ -50,3 +50,6 @@ dist/
 !/sdk/m1/game0/dependencies.lock
 !/sdk/preview/emu/boot/bootloader.bin
 !/sdk/preview/emu/boot/partition-table.bin
+
+# Binary payloads are distributed in the platform ZIPs only.
+/sdk/lite/payload/

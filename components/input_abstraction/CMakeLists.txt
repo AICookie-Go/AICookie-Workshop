@@ -10,8 +10,12 @@ endif()
 # driver/gpio.h 由 esp_driver_gpio 提供。
 # IDF 5.5+ 与 6.x 都有这个组件名（IDF 6 上它是唯一提供该头文件的组件），
 # 所以直接按新名字声明，各目标通用（本仓库交付目标是 ESP32-S3）。
+if(DEFINED ENV{AICOOKIE_LITE})
+    # Bundled LVGL replaces dependency resolution by the online component manager.
+    set(WORKSHOP_LVGL lvgl)
+endif()
 idf_component_register(
     SRCS ${INPUT_SRC}
     INCLUDE_DIRS "include" "src"
-    REQUIRES esp_driver_gpio esp_timer
+    REQUIRES esp_driver_gpio esp_timer ${WORKSHOP_LVGL}
 )

@@ -6,6 +6,7 @@ from collections import OrderedDict
 import shutil
 import subprocess
 import tempfile
+from tools.host_cc import host_command
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -114,7 +115,7 @@ def main():
         parser.error("需要本机 C 编译器和可信的 .c 文件，见 WORKBUDDY.md")
     with tempfile.TemporaryDirectory() as tmp:
         exe = Path(tmp) / ("play.exe" if os.name == "nt" else "play")
-        subprocess.run([os.path.abspath(cc), "-std=c11", "-O2", "-I", str(ROOT / "open"),
+        subprocess.run([*host_command(os.path.abspath(cc)), "-std=c11", "-O2", "-I", str(ROOT / "open"),
                         str(HOST / "driver.c"), str(args.source.resolve()),
                         "-o", str(exe), "-lm"], check=True, cwd=tmp)
         try:

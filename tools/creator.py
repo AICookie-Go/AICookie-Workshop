@@ -11,6 +11,11 @@ import subprocess
 import sys
 import tempfile
 
+
+# setup-host also invokes this file with python -I, which omits its directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from host_cc import host_command, python_command
+
 ROOT = Path(__file__).resolve().parents[1]
 IDEAS = ROOT / "ideas"
 EXAMPLES = ROOT / "examples/original"
@@ -60,12 +65,12 @@ def probe_compiler(cc):
             exe = folder / ("probe.exe" if os.name == "nt" else "probe")
             src.write_text(PROBE, encoding="ascii")
             for stage, command, artifact in (
-                ("compile", [cc, "-std=c11", "-O2", "-c", src, "-o", obj], obj),
-                ("link", [cc, obj, "-o", exe, "-lm"], exe),
+                ("compile", [*host_command(cc), "-std=c11", "-O2", "-c", src, "-o", obj], obj),
+                ("link", [*host_command(cc), obj, "-o", exe, "-lm"], exe),
                 ("run", [exe], None),
             ):
                 proc = subprocess.run(command, cwd=tmp, capture_output=True, stdin=subprocess.DEVNULL,
-                                      timeout=5 if stage == "run" else 30)
+                                      timeout=5 if stage == "run" else (180 if os.getenv("AICOOKIE_LITE") else 30))
                 if proc.returncode:
                     detail = proc.stderr.decode(errors="replace").strip()[-500:]
                     raise ValueError(f"退出码 {proc.returncode} {detail}".strip())
@@ -100,7 +105,7 @@ def create(name, example):
     data = source.read_bytes()
     with path.open("xb") as handle:
         handle.write(data)
-    return dict(describe(path), next=f"python3 workbuddy.py ideas/{path.name}")
+    return dict(describe(path), next=f"{python_command()} workbuddy.py ideas/{path.name}")
 
 
 def source_path(arg):
@@ -123,7 +128,7 @@ def handoff(arg):
         f"工具链版本 v{toolkit_version()}。交接时的源码 SHA-256 为 {info['sha256']}，play.h 的 SHA-256 为 {api}。\n"
         "先比对两份摘要。有差异就说明变更并保留现有文件，核对要改的版本。\n"
         "保留可恢复副本，只改本作品，保留没有要求更改的规则与操作。\n"
-        f"审查源码和用例，改后执行 python3 tools/creator.py {action} {source}，再用 python3 workbuddy.py {source} 本机试玩。\n"
+        f"审查源码和用例，改后执行 {python_command()} tools/creator.py {action} {source}，再用 {python_command()} workbuddy.py {source} 本机试玩。\n"
         "报告改动、实际按键结果、未验证项与新版本。不要上传、推送或操作设备。\n"
         "这次想改的是……"
     )
@@ -209,7 +214,7 @@ def check(arg, *, behavior=False):
     with tempfile.TemporaryDirectory() as tmp:
         # Only the explicit test command executes the linked program.
         target = Path(tmp) / ("play.exe" if os.name == "nt" else "play")
-        subprocess.run([cc, "-std=c11", "-O2", "-I", str(API.parent), str(HOST / "host/driver.c"),
+        subprocess.run([*host_command(cc), "-std=c11", "-O2", "-I", str(API.parent), str(HOST / "host/driver.c"),
                         str(path), "-o", str(target), "-lm"], cwd=tmp, check=True, timeout=90)
         def unchanged():
             if describe(path) != info or hashlib.sha256(API.read_bytes()).hexdigest() != api_digest:
