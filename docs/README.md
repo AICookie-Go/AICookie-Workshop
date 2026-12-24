@@ -12,7 +12,7 @@
 | M1 应用构建 | [环境准备](development/engineering/environment-setup.md) · [构建与测试](development/engineering/build-and-test.md) | [构建套件](../sdk/m1/README.md) · [工程脚本](../tools/m1_play/README.md) |
 | 已有 BIN 预览 | [加载镜像](development/engineering/simulator-testing.md#预览已有-bin) | [预览套件](../sdk/preview/README.md) |
 | 交付与平台 | [工程验收](development/release/交付与验收.md) · [安装和分享](platform/README.md) | [真机验证](../skills/play-device-test/SKILL.md) |
-| 工程维护 | [开发指南](development/README.md) · [本地复查](development/ci/CI-validation.md) · [自动检查](development/ci/CI-build-and-release.md) | [测试](../tests/) · [工作流](../.github/workflows/) |
+| 工程维护 | [开发指南](development/README.md) · [本地复查](development/ci/CI-validation.md) · [自动检查](development/ci/CI-build-and-release.md) | [测试](../tests/) · [工作流模板](../.github/workflow-templates/) |
 | 经验与贡献 | [经验库](reference/README.md) · [协作规范](contribution/README.md) · [分支指南](fork-guide.md) | [技术支持](../.github/SUPPORT.md) · [参与贡献](../.github/CONTRIBUTING.md) |
 | 版本与计划 | [各版记录](../iterations/README.md) · [当前计划](../iterations/PLAN.md) · [早期记录](CHANGELOG.md) | [版本号](../iterations/VERSION) |
 
