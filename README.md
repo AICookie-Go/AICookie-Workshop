@@ -19,7 +19,7 @@
 
 **会前只需装好 WorkBuddy**，确认能打开并对话。现场从组织者领取[适合你电脑的活动 ZIP](docs/offline.md#收到-zip-后)，完整解压到新文件夹。在 WorkBuddy 里打开同时含有 `README.md`、`workbuddy.py` 和 `tools/` 的那一层。参与者无需访问 GitHub。
 
-组织者请按[取包说明](docs/offline.md#组织者怎么取包)从私有 Releases 下载对应系统的活动包。普通源码 ZIP 缺少 S3 Lite 资源。
+组织者请按[取包说明](docs/offline.md#组织者怎么取包)从 [v0.2.0 的 Assets](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) 下载对应系统的活动包和 SHA256SUMS.txt。普通源码 ZIP 缺少 S3 Lite 资源。
 
 1. **先准备电脑。** [复制下面的指令](#复制给-ai)给 WorkBuddy。它会先安装或复用 S3 Lite，用一个小程序验证编译，再单独检查电脑试玩工具。
 2. **再说创意。** 等助手报告两个结果，告诉它想做什么、按哪个键、会发生什么。第一次也可以先[试玩秒表](WORKBUDDY.md#自己跑一遍)。

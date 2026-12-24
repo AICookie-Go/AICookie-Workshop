@@ -11,10 +11,12 @@
 | Mac（Apple 芯片） | `AICookie-Workshop-v0.2.0-macos-arm64.zip` |
 | Windows x64 | `AICookie-Workshop-v0.2.0-windows-x64.zip` |
 
+本版在 Apple 芯片 Mac 上已完成安装、S3 编译和电脑秒表试玩验证。Windows x64 只完成归档和文件检查，组织者请先在同系统的活动电脑上彩排。
+
 如果拿到的是仓库源码 ZIP，里面缺少 S3 Lite 的大文件。请向组织者换取上表对应的活动包。
 
 1. 确认版本与电脑系统匹配。组织者同时提供摘要时，在下载目录核对 ZIP。Mac 可用 `shasum -a 256 "文件名.zip"`，Windows PowerShell 用 `Get-FileHash "文件名.zip" -Algorithm SHA256`。摘要不一致时停止，向组织者重新取包。
-2. 完整解压到**新目录**。已有作品先[备份](development/project-handoff.md#备份作品)，不要覆盖旧目录。打开 WorkBuddy，选择同时包含 `AGENTS.md`、`workbuddy.py` 和 `tools/` 的文件夹。核对 `iterations/VERSION`。
+2. 完整解压到**新目录**。Mac 在访达里双击解压。若用命令行，请用 `ditto -x -k 活动包.zip 新目录`。部分旧版 `unzip` 会在中文文件名处出错。Windows 在资源管理器选择“全部解压”。已有作品先[备份](development/project-handoff.md#备份作品)，不要覆盖旧目录。打开 WorkBuddy，选择同时包含 `AGENTS.md`、`workbuddy.py` 和 `tools/` 的文件夹。核对 `iterations/VERSION`。
 3. 发送[首页指令](../README.md#复制给-ai)。让助手先安装或复用 S3 Lite 并编译最小程序，再看电脑的 C11 编译、链接和运行检查。两项通过再说创意。续改时直接打开保存作品的原文件夹，告诉助手要改什么。
 
 ### 现场手动检查
