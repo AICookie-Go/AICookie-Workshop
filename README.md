@@ -17,19 +17,17 @@
   <img src="tools/m1_play/host/m1-front.png" alt="AICookie 创作机示意图，横屏、方向键和实体按键" width="285">
 </p>
 
-**会前只需装好 WorkBuddy**，确认能打开并对话。现场从组织者领取[适合你电脑的活动 ZIP](docs/offline.md#收到-zip-后)，完整解压到新文件夹。在 WorkBuddy 里打开同时含有 `README.md`、`workbuddy.py` 和 `tools/` 的那一层。参与者无需访问 GitHub。
+1. **新建一个活动文件夹。** 在 WorkBuddy 里打开本地空文件夹，例如 `AICookieLab`。选一个英文短路径，避免中文和空格。
+2. **[复制一句话给 WorkBuddy](#复制给-ai)。** 助手会按电脑系统取得精简包，在这个文件夹里安装，验证编译和试玩工具。首次需联网，现场可用[预先准备的完整 ZIP](docs/offline.md)。
+3. **说说你的创意。** 作品存在 `AICookie-Workshop/ideas/`，环境存在旁边的 `.aicookie/`。以后打开同一个活动文件夹，可以改原作或创作第二个游戏。
 
-组织者请按[取包说明](docs/offline.md#组织者怎么取包)从 [v0.2.0 的 Assets](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) 下载对应系统的活动包和 SHA256SUMS.txt。普通源码 ZIP 缺少 S3 Lite 资源。
-
-1. **先准备电脑。** [复制下面的指令](#复制给-ai)给 WorkBuddy。它会先安装或复用 S3 Lite，用一个小程序验证编译，再单独检查电脑试玩工具。
-2. **再说创意。** 等助手报告两个结果，告诉它想做什么、按哪个键、会发生什么。第一次也可以先[试玩秒表](WORKBUDDY.md#自己跑一遍)。
-3. **继续改。** 下次打开原文件夹，告诉助手作品名和想改的地方。别用新 ZIP 覆盖这里的 `ideas/`。
+[启动指引](START.md) · [活动包下载](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) · [WorkBuddy 教程](WORKBUDDY.md)
 
 ## 我从哪里开始
 
 | 我想…… | 从这里开始 |
 | --- | --- |
-| 现场首次准备，或遇到工具缺失 | [使用活动包](docs/offline.md) · [首次准备电脑](WORKBUDDY.md#第一次准备电脑) |
+| 现场首次准备，或遇到工具缺失 | [启动指引](START.md) · [首次准备电脑](WORKBUDDY.md#第一次准备电脑) |
 | 在电脑上试玩一个已有作品 | [挑选示例](examples/README.md) · [电脑试玩环境](docs/development/engineering/host-setup.md) |
 | 用 AI 做个新游戏或工具 | [复制创作指令](#复制给-ai) · [新手教程](WORKBUDDY.md) · [AI 开发指南](docs/development/ai-guide.md) |
 | 继续修改，或换一个助手 | [修改原作](WORKBUDDY.md#如何改第二版) · [交给另一个助手](WORKBUDDY.md#换一个-ai-继续改) · [备份与换电脑](docs/development/project-handoff.md) |
@@ -39,24 +37,21 @@
 | 在自己的掌机上使用，或分享作品 | [安装与发布条件](docs/platform/README.md) · [真机验收](docs/development/release/交付与验收.md) |
 | 扩展原生工程或贡献经验 | [架构](docs/architecture.md) · [组件](components/README.md) · [贡献指南](.github/CONTRIBUTING.md) |
 
-> **活动版 [v0.2.0](iterations/v0.2.0.md)** 面向 Apple 芯片 Mac 和 Windows x64。S3 Lite 用来验证 ESP32-S3 编译环境。[活动 ZIP](docs/offline.md) 也已带上电脑试玩用的 C 编译器。[正式 M1 板级 SDK 和固件预览套件](sdk/README.md)尚未随包提供。
+> [入口 v0.3.0](iterations/v0.3.0.md) 支持 Apple 芯片 Mac 和 Windows x64。使用 [v0.2.0 完整活动包](iterations/v0.2.0.md)。无需 GitHub 账号。Windows 原生安装待验，正式 [M1 板级 SDK](sdk/README.md) 另行准备。
 
 ## 复制给 AI
 
-打开解压后的活动文件夹，把下面这段发给 WorkBuddy。首次准备时无需手动敲命令。
+在 WorkBuddy 里打开本地活动文件夹，把下面整段发给它。
 
 ```text
-请读这个文件夹里的 AGENTS.md 和 create/index.md，按线下工作坊流程开始。
-先在本机安装或复用 S3 Lite，编译验证，再单独检查电脑试玩工具。请分别告诉我结果。
-准备好再问我想做什么，收到创意后把作品保存在 ideas/，在这台电脑打开试玩。
-保留已有作品和修改。只在本地操作，不上传、不发布、不刷机。
+请按 https://github.com/AICookie-Go/AICookie-Workshop 的 START.md，在当前活动文件夹里完成首次准备。识别本机系统和芯片，下载并校验对应的启动脚本和精简包，安装到这个文件夹。分别确认 ESP32-S3 编译、电脑试玩是否通过。都通过后问我想做什么游戏。以后都在这里创作，保留已有作品，不改全局设置，不上传、不刷机。
 ```
 
 **可以从这句话开始**　“做一个心算十秒的小游戏。按 A 开始默数，再按 A 停下，告诉我比 10 秒快了还是慢了。按 B 重来。”
 
 **试过以后接着说**　“保留原来的按键，帮我记下这次打开以来最准的一次成绩。”
 
-个人作品保存在 `ideas/`，默认不进 Git。换电脑前请[单独备份](docs/development/project-handoff.md#备份作品)。电脑试玩会执行本机 C 程序，只运行可信源码。活动包和联网要求见[现场说明](docs/offline.md)。
+个人作品保存在 `AICookie-Workshop/ideas/`，默认不进 Git。换电脑前请[单独备份](docs/development/project-handoff.md#备份作品)。电脑试玩会执行本机 C 程序，只运行可信源码。活动包和联网要求见[现场说明](docs/offline.md)。
 
 ## 从示例里找灵感
 
@@ -72,20 +67,20 @@
 <details>
 <summary>手动试玩秒表</summary>
 
-完成首次准备后，在工程根目录选择自己系统的两条命令。
+完成首次准备后，在最外层活动目录选择自己系统的两条命令。
 
 **Mac（Apple 芯片）**
 
 ```bash
-bash tools/workshop.sh run tools/creator.py doctor
-bash tools/workshop.sh run workbuddy.py examples/original/stopwatch.c
+bash start.sh run tools/creator.py doctor
+bash start.sh run workbuddy.py examples/original/stopwatch.c
 ```
 
 **Windows x64（PowerShell）**
 
 ```powershell
-& .\tools\workshop.ps1 run tools/creator.py doctor
-& .\tools\workshop.ps1 run workbuddy.py examples/original/stopwatch.c
+& .\start.ps1 run tools/creator.py doctor
+& .\start.ps1 run workbuddy.py examples/original/stopwatch.c
 ```
 
 第一条检查电脑能否编译和运行作品，通过后再用第二条打开浏览器。按 A 开始计时，再按一次暂停，按 B 清零。

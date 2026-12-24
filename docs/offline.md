@@ -1,57 +1,50 @@
-# 活动离线创作包
+# 活动现场的备用安装包
 
-**会前只需装好 WorkBuddy，确认能对话。** 组织者在现场提供按电脑系统打包的 AICookie-Workshop ZIP。参与者无需 GitHub 账号、Git 或仓库权限。包内有源码、示例、说明和 S3 Lite 资源，WorkBuddy 对话仍需联网。[精简环境](../sdk/lite/README.md)内含 Python、CMake、Ninja、Xtensa 工具和电脑试玩用的 Zig，无需在现场另找下载地址。
-
-首次安装建议预留 3 GiB 空间。工具按当前用户、按版本保存在工程外。默认安装路径含中文、空格或过长时，请助手在当前终端将 `AICOOKIE_WORKSHOP_HOME` 设为工程外可写的英文短路径。Windows 示例为 `$env:AICOOKIE_WORKSHOP_HOME="D:\AIC"`，需按本机可用驱动器选择。后续沿用同一路径。
+默认从[启动指引](../START.md)开始。网络正常时，WorkBuddy 先取得对应系统的启动脚本，脚本自动下载并验证完整活动包。**只有网络不稳、GitHub 不通或想提前分发时，才需要组织者备包。** WorkBuddy 对话仍需网络。
 
 ## 收到 ZIP 后
 
-| 你的电脑 | 向组织者领取的活动包 |
-| --- | --- |
-| Mac（Apple 芯片） | `AICookie-Workshop-v0.2.0-macos-arm64.zip` |
-| Windows x64 | `AICookie-Workshop-v0.2.0-windows-x64.zip` |
+在 WorkBuddy 打开一个独立的本地活动文件夹，例如 `AICookieLab`。使用短英文路径，不含空格，建议预留 3.5 GiB。请把同一行的两个文件放在这个文件夹里，保留文件名，无需手动解压。
 
-本版在 Apple 芯片 Mac 上已完成安装、S3 编译和电脑秒表试玩验证。Windows x64 只完成归档和文件检查，组织者请先在同系统的活动电脑上彩排。
+| 电脑 | 启动脚本 | 完整活动包 |
+| --- | --- | --- |
+| Apple 芯片 Mac | [start.sh](../start.sh) | [AICookie-Workshop-v0.2.0-macos-arm64.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.2.0/AICookie-Workshop-v0.2.0-macos-arm64.zip) |
+| Windows x64 | [start.ps1](../start.ps1) | [AICookie-Workshop-v0.2.0-windows-x64.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.2.0/AICookie-Workshop-v0.2.0-windows-x64.zip) |
 
-如果拿到的是仓库源码 ZIP，里面缺少 S3 Lite 的大文件。请向组织者换取上表对应的活动包。
+请助手对照[脚本摘要和命令](../START.md#给助手的执行步骤)检查文件。安装程序优先读取旁边的 ZIP，在 SHA-256 通过后解压，保留预放的文件。在线下载产生的临时 ZIP 在解压后自动清理。工具位于 `.aicookie/`，作品位于 `AICookie-Workshop/ideas/`。后续打开最外层，直接说要改哪件作品。
 
-1. 确认版本与电脑系统匹配。组织者同时提供摘要时，在下载目录核对 ZIP。Mac 可用 `shasum -a 256 "文件名.zip"`，Windows PowerShell 用 `Get-FileHash "文件名.zip" -Algorithm SHA256`。摘要不一致时停止，向组织者重新取包。
-2. 完整解压到**新目录**。Mac 在访达里双击解压。若用命令行，请用 `ditto -x -k 活动包.zip 新目录`。部分旧版 `unzip` 会在中文文件名处出错。Windows 在资源管理器选择“全部解压”。已有作品先[备份](development/project-handoff.md#备份作品)，不要覆盖旧目录。打开 WorkBuddy，选择同时包含 `AGENTS.md`、`workbuddy.py` 和 `tools/` 的文件夹。核对 `iterations/VERSION`。
-3. 发送[首页指令](../README.md#复制给-ai)。让助手先安装或复用 S3 Lite 并编译最小程序，再看电脑的 C11 编译、链接和运行检查。两项通过再说创意。续改时直接打开保存作品的原文件夹，告诉助手要改什么。
+## 现场手动检查
 
-### 现场手动检查
-
-在刚才打开的文件夹运行。首次 `setup` 包含验证。已装好后可用 `doctor` 核对状态。最后一条仅用于确认电脑能否打开秒表。逐条查看结果，已经验证的步骤可以跳过。
+在活动文件夹运行。首次 `setup` 包含编译验证，`doctor` 复查已有环境，第三条在浏览器打开秒表。
 
 **Mac（Apple 芯片）**
 
 ```bash
-bash tools/workshop.sh setup
-bash tools/workshop.sh doctor
-bash tools/workshop.sh run workbuddy.py examples/original/stopwatch.c
+bash start.sh setup
+bash start.sh doctor
+bash start.sh run workbuddy.py examples/original/stopwatch.c
 ```
 
 **Windows x64（PowerShell）**
 
 ```powershell
-& .\tools\workshop.ps1 setup
-& .\tools\workshop.ps1 doctor
-& .\tools\workshop.ps1 run workbuddy.py examples/original/stopwatch.c
+& .\start.ps1 setup
+& .\start.ps1 doctor
+& .\start.ps1 run workbuddy.py examples/original/stopwatch.c
 ```
 
-按 A 开始，按 A 暂停，按 B 清零。要看到浏览器确实响应按键，才能确认试玩成功。S3 探针只检验编译环境。正式 [M1 SDK](../sdk/m1/README.md) 和固件预览工具另行提供，现场不刷机。
+按 A 开始，再按 A 暂停，按 B 清零。S3 验证程序只用于检查编译，正式的 [M1 SDK](../sdk/m1/README.md) 和固件预览资源单独准备。
 
 | 遇到的情况 | 怎样继续 |
 | --- | --- |
-| 文件不全、系统不匹配、校验失败 | 保留原作、包版本、报错和缺少的文件名。由组织者核对同版资源，取回完整可信包。不要跳过校验 |
-| S3 编译通过，电脑试玩检查失败 | 按[电脑试玩环境](development/engineering/host-setup.md)只修复本机编译器或运行问题，无需重装 S3 工具 |
-| 工具已经就绪，暂时无法使用 WorkBuddy | 可信示例可在本机手动运行。恢复连接后在同一工程继续 |
-| 换电脑后看不到作品 | 活动包不含旧电脑的 `ideas/`。从个人备份[恢复作品](development/project-handoff.md#换电脑后恢复) |
+| 摘要错误、下载中断或平台不符 | 停止运行并核对文件名、系统、脚本和压缩包。重新领取有问题的文件，保留原工程 |
+| 已有同名工程 | 保留它。此前直接解压 v0.2.0 的工程可用[原版说明](https://github.com/AICookie-Go/AICookie-Workshop/blob/v0.2.0/docs/offline.md)继续，迁移前先[备份作品](development/project-handoff.md) |
+| S3 通过，电脑试玩失败 | 参考[电脑试玩检查](development/engineering/host-setup.md)，仅修复有问题的部分 |
+| 暂时无法使用 WorkBuddy | 已装好后，可按上表在本机试玩可信示例 |
+| 看不到以前的作品 | 先检查打开的是否为原活动文件夹。新 ZIP 不含个人作品 |
 
 ## 组织者怎么取包
 
-组织者需要 [AICookie-Go/AICookie-Workshop 私有仓库](https://github.com/AICookie-Go/AICookie-Workshop)的读取权限。登录 GitHub，打开[私有 Releases](https://github.com/AICookie-Go/AICookie-Workshop/releases)，在 `v0.2.0` 的 **Assets** 中按上表文件名下载所需平台的活动包和相应校验资料。若文件尚未发布或不完整，请联系维护者核实。
-
-**不要分发 GitHub 自动生成的 Source code（zip）、Code → Download ZIP 或 Actions 源码归档。** 源码仓库不含 S3 Lite 大文件。组织者向参与者直接提供已验证的活动包，勿转交账号、令牌或私有下载链接。
-
-分发前在新目录解压，核实 `tools/` 入口和对应系统的 S3 Lite 资源实际存在。分别在 Apple 芯片 Mac 和 Windows x64 按上面的步骤验证，记录实际系统、版本、摘要、联网情况、两项检查和按键结果。对缺少的工具、未验证的平台和需联网的部分提前说明。对最终分发的 ZIP 计算摘要，勿打包个人作品、凭据和临时生成物。
+1. 从[公开 Release 的 Assets](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0)下载对应 ZIP 和 [SHA256SUMS.txt](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.2.0/SHA256SUMS.txt)。GitHub 的 Source code、Code → Download ZIP 和源码归档均不含编译环境。
+2. 从 [START.md](../START.md) 的固定版本链接下载原始脚本，核对两类文件的摘要。不要把 GitHub 展示页面保存为脚本。
+3. 使用与参与者相同的平台试装一次并验证秒表。Windows x64 仍需原生彩排。不要分发自己的工作目录、账号、令牌或个人作品。

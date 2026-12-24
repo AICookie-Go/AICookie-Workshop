@@ -53,3 +53,10 @@ dist/
 
 # Binary payloads are distributed in the platform ZIPs only.
 /sdk/lite/payload/
+
+# A standalone workspace may be placed beside the bootstrap file.
+/.aicookie/
+/AICookie-Workshop/
+/.workshop-*/
+/.install-*/
+/builds/

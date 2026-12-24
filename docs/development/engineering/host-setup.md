@@ -1,13 +1,15 @@
 # 电脑试玩环境
 
-**工作坊首次使用**　从[现场准备](../../../WORKBUDDY.md#第一次准备电脑)开始。首次 `setup` 会检查电脑能否编译、链接和运行 C11 程序。S3 Lite 负责为掌机芯片编译程序，电脑试玩默认使用完整版活动 ZIP 内置的 Zig C 编译器。两项结果单独看。都通过就[回到作品](#回到刚才的作品)，不用再装一次工具。
+**首次先读 [START.md](../../../START.md)。** 在 WorkBuddy 打开路径简短、不含空格的英文空白目录并发送[公开仓库链接](https://github.com/AICookie-Go/AICookie-Workshop)。让助手把 `start.sh` 或 `start.ps1` 保存到该目录，按 START.md 核对脚本的 SHA-256，匹配后再执行首次准备命令。脚本优先使用同层预放的同名 ZIP，否则匿名取得 v0.2.0 完整活动包，校验后解压到 `AICookie-Workshop/`。
 
-只复查电脑试玩时，在已准备好的活动包根目录选择一行。不要为这个检查重新安装整套环境。
+| 系统 | 首次准备 | 只复查本机 C11 |
+| --- | --- | --- |
+| Mac（Apple 芯片） | `bash start.sh setup` | `bash start.sh run tools/creator.py doctor` |
+| Windows x64 PowerShell | `& .\start.ps1 setup` | `& .\start.ps1 run tools/creator.py doctor` |
 
-| 系统 | 只复查本机 C11 |
-| --- | --- |
-| Mac（Apple 芯片） | `bash tools/workshop.sh run tools/creator.py doctor` |
-| Windows x64（PowerShell） | `& .\tools\workshop.ps1 run tools/creator.py doctor` |
+启动脚本与 `.aicookie/` 工具环境在同一层，作品和用例在 `AICookie-Workshop/ideas/`。从活动根目录执行上表命令。S3 Lite 负责为掌机芯片编译程序，电脑试玩使用完整包内置的 Zig C 编译器。分别查看 S3 编译和本机 C11 编译、链接、运行结果。都通过就[回到作品](#回到刚才的作品)，正常续改无需重装。
+
+已有独立解压的原工程时，可继续在原工程根目录使用 `bash tools/workshop.sh run tools/creator.py doctor` 或 `& .\tools\workshop.ps1 run tools/creator.py doctor`，不用覆盖原工程。
 
 助手先确认正在操作创作者的电脑还是远端环境，记录系统、架构、终端、项目版本和当前改动。已有 Git 工程可运行 `git status --short --branch`，使用[活动 ZIP](../../offline.md)时直接检查解压目录。保留 `ideas/`、原工程、其他版本的工具和代理设置。远端检查结果只能说明远端状态。
 
@@ -15,9 +17,9 @@
 
 ## 源码试玩
 
-若活动包里的 Zig 缺失或损坏，请先换取同版本完整包，并按[缓存说明](../../../sdk/lite/README.md#缓存与检查)重新准备。常规系统编译器设置不会覆盖活动包的绑定。
+若 Zig 缺失或损坏，先保留作品，按[缓存说明](../../../sdk/lite/README.md#缓存与检查)核对缺项。同版完整包需要重新解压时，另开空白活动目录准备。常规系统编译器设置不会覆盖活动包的绑定。
 
-下文的 `setup-host.sh` 和 `setup-host.ps1` 供单独使用系统工具时排查，活动包可以沿用上表的私有环境。两个主机脚本都能从没有 Python 的系统开始检查。找到 Python 3.9+ 后会调用 `tools/creator.py doctor`，用内置的最小 C11 程序验证编译、链接和运行。脚本不安装软件，不执行用户作品。检查通过后即可跳过下面的安装步骤。
+下文的 `setup-host.sh` 和 `setup-host.ps1` 供单独使用系统工具时排查，活动包可以沿用上表的本地环境。两个主机脚本都能从没有 Python 的系统开始检查。找到 Python 3.9+ 后会调用 `tools/creator.py doctor`，用内置的最小 C11 程序验证编译、链接和运行。脚本不安装软件，不执行用户作品。检查通过后即可跳过下面的安装步骤。
 
 ### macOS
 
@@ -44,12 +46,12 @@ py -3.12 -c "import sys; print(sys.executable, sys.version)"
 
 1. 将 `$installer` 设为已核验的 x64 安装器完整路径。仅在目标目录不存在并已授权安装时运行 `& $installer in --confirm-command --accept-messages --root C:/msys64`，等待完成。也可使用其图形向导。
 2. 在 **MSYS2 UCRT64 终端** 运行 `pacman -S --needed mingw-w64-ucrt-x86_64-gcc`。若已有工具提示需要更新，先说明对原安装的影响，按 [MSYS2 升级指南](https://www.msys2.org/docs/updating/)处理。
-3. 回到 **PowerShell**，仅对本次会话配置并验证，后续试玩沿用这个环境。下例使用工作坊入口。独立使用系统工具时把最后一行换成 `powershell -NoProfile -File .\tools\setup-host.ps1`。
+3. 回到 **PowerShell**，仅对本次会话配置并验证，后续试玩沿用这个环境。下例仅供独立使用系统编译器时检查原工程。
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
 $env:CC = "C:\msys64\ucrt64\bin\gcc.exe"
-& .\tools\workshop.ps1 run tools/creator.py doctor
+powershell -NoProfile -File .\tools\setup-host.ps1
 ```
 
 Windows 11 ARM64 参考 [MSYS2 ARM64 说明](https://www.msys2.org/docs/arm64/)，使用 CLANGARM64 环境的 `pacman -S --needed mingw-w64-clang-aarch64-clang`，将上例改为对应的 `clangarm64\bin` 和 `clang.exe`。这一路线需在实际机器上验证。Windows 各架构的完整新机体验尚待实测。
@@ -66,7 +68,7 @@ Windows 11 ARM64 参考 [MSYS2 ARM64 说明](https://www.msys2.org/docs/arm64/)�
 
 ## 回到刚才的作品
 
-- **只想玩示例或已有作品**　使用[现场命令](../../../WORKBUDDY.md#自己跑一遍)，把秒表路径替换为选定的原文件。只运行可信源码。
+- **只想玩示例或已有作品**　在活动根目录运行 `bash start.sh run workbuddy.py examples/original/stopwatch.c` 或 `& .\start.ps1 run workbuddy.py examples/original/stopwatch.c`。玩自己的作品时换成 `ideas/作品名.c`，只运行可信源码。
 - **已有作品要小改**　从[原任务](../../../AGENTS.md#本地作品)继续，保留已有修改，不重新创建项目。
 - **确实在新建或大改**　回到[新作流程](../../../skills/m1-create/SKILL.md)的中断位置。不要再走一遍首次引导。
 - **只检查环境**　报告每个阶段的结果后结束，不自动启动作品。

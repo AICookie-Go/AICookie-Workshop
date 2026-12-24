@@ -1,6 +1,6 @@
 # 从这里接手创作者仓库
 
-**线下工作坊 [v0.2.0](v0.2.0.md)**　·　[长期目标与仓库分工](GOAL.md)　·　[版本计划](PLAN.md)　·　[工作记录](WORKLOG.md)　·　[回到创作](../README.md)
+**工作坊入口 [v0.3.0](v0.3.0.md)**　·　[配套活动包 v0.2.0](v0.2.0.md)　·　[长期目标与仓库分工](GOAL.md)　·　[版本计划](PLAN.md)　·　[工作记录](WORKLOG.md)　·　[回到创作](../README.md)
 
 给后续维护者和 AI 助手。换会话或上下文压缩后，从本页恢复。只创作个人作品时，直接按[创作入口](../README.md#我从哪里开始)继续。
 
@@ -8,16 +8,16 @@
 
 | 项目 | 本次交接 |
 | --- | --- |
-| 目前做到哪里 | v0.2.0 是 Workshop 线下首版，沿用 Demoday v0.1.1 的创作与交接流程。两个系统的活动 ZIP 分别交付，范围和验收见[本版记录](v0.2.0.md) |
-| 唯一在推进的目标 | [第一次参加线下工作坊](PLAN.md#线下工作坊首版) · 让参与者从活动 ZIP 进入 WorkBuddy，完成编译环境检查，在电脑上试玩。关联 R05、R06、R08、R17、S01、S08 |
-| 下一步 | 按[取包说明](../docs/offline.md#组织者怎么取包)核对活动 ZIP 和摘要。Mac 的两项环境检查与浏览器秒表已复核。优先在 Windows x64 和未装开发工具的 Mac 解压至新目录，按[首页指令](../README.md#复制给-ai)观察首次准备和秒表试玩 |
-| 怎么算通过 | 分平台记录 S3 最小程序编译、本机 C11 编译链接运行和浏览器按键结果。重复启动可复用已有环境，个人作品保持完好。单独注明是否用真实 WorkBuddy 会话 |
-| 阻塞与可继续项 | 缺活动资源时换取同版完整 ZIP。主机 C 编译器缺失时只补对应工具。正式 M1 SDK 和固件预览套件仍待提供，不影响独立检查 S3 环境和主机试玩 |
-| 本轮不做 | 不覆盖旧作品，不用 S3 探针或练习镜像安装到 M1。个人作品留在本地，不自动上传、发布或刷机 |
+| 目前做到哪里 | [v0.3.0](v0.3.0.md) 调整首次进入工作坊的步骤，配套的[活动包仍用 v0.2.0](v0.2.0.md)。原标签与 ZIP 保持不变 |
+| 唯一在推进的目标 | [从空文件夹进入工作坊](PLAN.md#工作坊入口) · 在 WorkBuddy 中打开英文短路径的空白文件夹，发仓库链接和引导词，由助手准备对应系统的活动包。关联 R05、R06、R08、R17、S01、S08 |
+| 下一步 | 按[入口指南](../START.md)分别在 Apple 芯片 Mac 和 Windows x64 检查脚本获取、活动包下载或本地复用、摘要校验与首次启动。记录入口版本、所用 ZIP 摘要及访问条件 |
+| 怎么算通过 | 在同一个活动根目录内完成首次准备，到浏览器试按键，再次打开后可从原作品继续。分别核对 S3 最小程序编译、本机 C11 检查和浏览器响应，注明是否用了真实 WorkBuddy 会话 |
+| 阻塞与可继续项 | 仓库已公开。Mac 匿名获取完整 ZIP、校验和复用已通过。Windows 原生和真实 WorkBuddy 对话仍待检查。可预放同版完整 ZIP |
+| 本轮不做 | 不更改 v0.2.0 活动包、覆盖旧作或操作设备。单作品迁移保留在后续计划中 |
 
 ## 换会话怎样恢复
 
-1. **先看实际版本。** 在本地运行 `git status --short --branch`、`git log -3 --oneline --decorate`。离线包读 [VERSION](VERSION) 并记录包摘要。旧标签里的接力表只描述当时状态。
+1. **先看实际版本。** 在本地运行 `git status --short --branch`、`git log -3 --oneline --decorate`。仓库入口读 [VERSION](VERSION)。另记活动包内的 `AICookie-Workshop/iterations/VERSION` 和 ZIP 摘要。旧标签里的接力表只描述当时状态。
 2. **只读当前任务。** 看上表、[计划](PLAN.md)对应小节和[工作记录](WORKLOG.md)末条。方向不清再查[长期目标](GOAL.md)和相关决定。现场与记录不一致时先比对具体差异，保留未提交修改。
 3. **从第一项未验证的动作继续。** 先确认当前需求仍然有效，报告正在做什么、上次证据和本次停止条件。已有结果可复用，不因更换助手重跑全部步骤。
 4. **完成一小步或准备暂停时写回。** 在本页更新目标、证据、阻塞和下一步，在工作记录末尾追加检查点。若中断，留下分支、已提交基线、未提交文件及可恢复的第一条命令。没有推送或发布授权时只做本地记录。
@@ -32,18 +32,19 @@
 
 ## 版本档案
 
-工具链、作品、M1 SDK 和 Launcher 各自记版本。v0.1.x 归档在 Demoday，v0.2.0 起由 Workshop 私仓维护线下包。组织者以私有 Release 的实际附件为准。源码 ZIP 不含活动所需的二进制资源。
+入口脚本、活动包、作品、M1 SDK 和 Launcher 各自记版本。v0.1.x 归档在 Demoday。Workshop 的入口版本与配套活动包可以不同。完整活动包以指定 Release 的实际附件为准，源码 ZIP 缺少现场需要的二进制资源。
 
 | 版本 | 改了什么 | 取得同一版 |
 | --- | --- | --- |
-| [v0.2.0](v0.2.0.md) · 2026-12-24 | S3 Lite 现场准备、电脑试玩检查和分系统活动包 | [私有 Release 附件](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) · [源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.2.0) |
+| [v0.3.0](v0.3.0.md) · 2026-12-24 | 先打开空白活动目录，WorkBuddy 按平台取包、校验并在原目录续改 | [入口说明](../START.md) · [目标源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.3.0) · [配套活动包](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) |
+| [v0.2.0](v0.2.0.md) · 2026-12-24 | S3 Lite 现场准备、电脑试玩检查和分系统活动包 | [Release 附件](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) · [源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.2.0) |
 | [v0.1.1](v0.1.1.md) · 2026-12-24 | 长期建设方向、版本顺序、任务中断恢复与记录检查 | [源码](https://github.com/AICookie-Go/AICookie-Demoday/tree/v0.1.1) · [ZIP](https://github.com/AICookie-Go/AICookie-Demoday/archive/refs/tags/v0.1.1.zip) |
 | [v0.1.0](v0.1.0.md) · 2026-12-24 | 按任务开始创作、检查本机环境、分开构建与预览、保留交接信息 | [源码](https://github.com/AICookie-Go/AICookie-Demoday/tree/v0.1.0) · [ZIP](https://github.com/AICookie-Go/AICookie-Demoday/archive/refs/tags/v0.1.0.zip) |
 | [编号前的记录](../docs/CHANGELOG.md#创作者仓库首轮迭代) | 最初导入、单文件工作台、示例与行为回放 | [基线 71262a7](https://github.com/AICookie-Go/AICookie-Demoday/tree/71262a7066558f1f670c82a0bdf32a9ba0cfa472) |
 
 ## 查看和切换版本
 
-- 读 [VERSION](VERSION)，或运行 `python3 tools/creator.py version`。Windows 可用 `py -3`。没有 Git 和编译器也能查版本。
+- 入口版本查仓库 [VERSION](VERSION)。在活动根目录执行 `bash start.sh run tools/creator.py version` 或 `& .\start.ps1 run tools/creator.py version` 查询的是解压后的工具链版本。v0.3.0 入口配套的工具链预期显示 0.2.0。
 - 要复现问题，另记 `git rev-parse HEAD`、本地改动或 ZIP 摘要。`main` 会继续前进，活动和复测请用指定标签。
 - 升级或回到旧版时，先[备份个人作品](../docs/development/project-handoff.md)，在新文件夹解压目标版本，复制一份作品验证。保留原目录。仓库 ZIP 不含你的 `ideas/`。
 
@@ -52,7 +53,7 @@
 1. 从[计划](PLAN.md)选择一个用户目标，先复现，记录它关联的 R 或 S 编号。保留其他任务的原编号和验证结果。
 2. 在独立分支改动。兼容修复递增末位，增加能力递增中位，破坏兼容性时先提供迁移说明。版本号采用 `主版本.次版本.修订号`。
 3. 更新 `VERSION`，按[模板](TEMPLATE.md)新增单独的 `vX.Y.Z.md`。同步本页、[工作记录](WORKLOG.md)、首页、[变更索引](../docs/CHANGELOG.md)和计划。新版本留新记录，旧版本按标签查原文。
-4. 执行[仓库回归](../docs/development/ci/CI-validation.md)，用同一提交制作两个包含对应系统二进制资源的活动 ZIP。分别核对 SHA-256，解压到新目录，复测目标场景及相邻路径。列出实测、未测和遗留问题。
-5. 经授权将同一提交同步到 Workshop 私仓主分支和同名 Git 标签。在私有 Release 的 Assets 中单独附上两个活动 ZIP 和校验资料。核对下载结果与原包一致。已发布标签保持不动。发现问题发布修订版。
+4. 执行[仓库回归](../docs/development/ci/CI-validation.md)。只更新入口时锁定配套 ZIP 的版本和 SHA-256，复测在线取包与本地复用。更新二进制资源时再为两个平台制作新版活动包，分系统验证。
+5. 经授权同步主分支和对应标签，写清入口与活动包的版本关系。新增活动包时，将两个 ZIP 和校验资料单独作为 Release 附件，核对下载结果和授权范围。原有标签和附件保持不变。
 
 普通作品修改无需阅读本目录或更新版本号。

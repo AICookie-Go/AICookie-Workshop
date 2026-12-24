@@ -1,6 +1,6 @@
 # S3 Lite · 现场安装包
 
-创作者按[现场说明](../../docs/offline.md)打开对应的完整 ZIP，给 WorkBuddy 发送[首次指令](../../README.md#复制给-ai)。脚本使用当前用户目录，安装过程无需连接组件仓、PyPI 和 GitHub。WorkBuddy 对话需要网络。普通 Git 源码快照不含本目录下的 `payload/`。
+创作者请打开一个空白活动文件夹，给 WorkBuddy 发送[首次指令](../../README.md#复制给-ai)。助手按[启动指引](../../START.md)下载入口并获取匹配的完整 ZIP。入口将工具放在活动文件夹的 `.aicookie/`。在线取包需要 GitHub。预先在同一文件夹提供[脚本和 ZIP](../../docs/offline.md)即可离线安装。WorkBuddy 对话需要网络。普通 Git 源码快照不含本目录下的 `payload/`。
 
 ## 包里有什么
 
@@ -14,7 +14,8 @@
 
 ## 缓存与检查
 
-- 环境按[清单](../../tools/lite/manifest.json)摘要分目录。Mac 默认在 `~/.aicookie/workshop/`，Windows 默认在 `%LOCALAPPDATA%\AIC\`。建议预留至少 3 GiB，工程与环境使用英文无空格短路径。默认目录不合适时，在当前终端设置 `AICOOKIE_WORKSHOP_HOME` 为工程外可写绝对路径，例如 Windows 的 `D:\AIC`。后续使用同一设置。
+- v0.3.0 从活动根目录的 start 脚本启动，自动设置本次会话的 `AICOOKIE_WORKSHOP_HOME`。入口锁定 v0.2.0 活动包，内层工具报告 0.2.0 属于预期行为。
+- 仅在直接使用旧版内层脚本时，环境按[清单](../../tools/lite/manifest.json)摘要分目录。Mac 默认在 `~/.aicookie/workshop/`，Windows 默认在 `%LOCALAPPDATA%\AIC\`。建议预留至少 3 GiB，工程与环境使用英文无空格短路径。默认目录不合适时，在当前终端设置 `AICOOKIE_WORKSHOP_HOME` 为工程外可写绝对路径，例如 Windows 的 `D:\AIC`。后续使用同一设置。
 - `setup` 首次核对各包 SHA-256，按锁文件离线安装，构建最小应用并验证 ESP32-S3 镜像头、各段与摘要。编译记录在环境目录的 `probe.log`。再次运行复核工具和既有镜像。每次单独跑本机 C11 测试。只改变子进程的工具路径。
 - `doctor` 不安装。只检查版本、工具、上次镜像与本机 C11。若平台、文件或校验不符，保留作品，换取完整活动包或换用新的环境目录。系统若限制脚本运行，请按组织的授权流程处理，保留安全设置。
 - `run` 使用已安装的工具执行仓内脚本，不回退到其他 IDF。续改示例见[WorkBuddy 指南](../../WORKBUDDY.md)。运行前先审查脚本与 C 源码。

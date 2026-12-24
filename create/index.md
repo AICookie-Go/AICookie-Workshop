@@ -1,20 +1,19 @@
 # AICookie 首次创作指南
 
-这是 AICookie-Workshop 活动包中的本地指令。组织者按电脑系统提供[对应的活动 ZIP](../docs/offline.md#收到-zip-后)，参与者会前只需装 WorkBuddy。现场第一次使用按下面的顺序进行。已有环境可复用，已有作品先保护。
+在 WorkBuddy 打开本地活动文件夹，发送[首页指令](../README.md#复制给-ai)。如果已经有作品，请先确认原文件路径，避免重复创建。
 
 ## 取得一次工程
 
-1. 在作者选定的解压目录确认同一层有 `README.md`、`AGENTS.md`、`workbuddy.py` 和 `tools/`。若只有活动 ZIP，解压到新目录。普通源码 ZIP 缺少 S3 Lite 大文件。找不到活动包时请作者向组织者领取，勿下载其他工程、索要私仓权限或覆盖已有文件夹。
-2. 阅读本地 [README](../README.md#我从哪里开始) 和 [AGENTS](../AGENTS.md)。记录 `iterations/VERSION`，查看已有 `ideas/`。同一台电脑正常续改直接使用原路径。作者只要求某项检查、试玩或预览时按[专项任务](#已经知道要做什么)处理。
+按 [START.md](../START.md) 识别本机系统，在作者选择的活动目录保存并校验对应的入口脚本。脚本自动获取 S3 Lite 全包。网络不便时可用组织者提供的[同版脚本与活动 ZIP](../docs/offline.md#收到-zip-后)。已有根目录 AGENTS.md 时先阅读，不覆盖原工程。
 
 ## 现场先准备环境
 
-按[环境技能](../skills/play-setup/SKILL.md)选择本机对应的一条命令，从解压后的根目录执行。无需参与者提前安装 Python 或 Git。
+在活动目录最外层执行。两项检查通过后，环境留在 `.aicookie/`，工作台在 `AICookie-Workshop/`。仅咨询时无需运行命令。
 
 | 系统 | 首次安装或复用 | 已安装时核对 |
 | --- | --- | --- |
-| Apple 芯片 Mac | `bash tools/workshop.sh setup` | `bash tools/workshop.sh doctor` |
-| Windows x64 PowerShell | `& .\tools\workshop.ps1 setup` | `& .\tools\workshop.ps1 doctor` |
+| Apple 芯片 Mac | `bash start.sh setup` | `bash start.sh doctor` |
+| Windows x64 PowerShell | `& .\start.ps1 setup` | `& .\start.ps1 doctor` |
 
 先确认 S3 Lite 能编译最小 ESP32-S3 程序，再核对本机 C11 编译、链接、运行结果。报告两项实际结果，不能把环境探针当作正式 M1 应用。缺包、平台不匹配或摘要错误时按[活动包说明](../docs/offline.md)处理。只有本机 C 工具出错时按[电脑试玩环境](../docs/development/engineering/host-setup.md)补缺。已通过的步骤不重做。
 
@@ -28,6 +27,6 @@
 
 ## 交给本地工程
 
-新作按[创作规则](../AGENTS.md#本地作品)存入 `ideas/`。修改已有作品先保存可恢复副本，保留其他作品和测试。用现场入口的 `run` 运行本机试玩，验证一次输入和反馈。告诉作者源码在哪、怎么玩、哪些未验证。不能操作浏览器时给出本机地址，标明交互待验。默认不上传、不发布、不操作设备。
+新作按[创作规则](../AGENTS.md#本地作品)存入 `AICookie-Workshop/ideas/`。修改已有作品先保存可恢复副本，保留其他作品和测试。用现场入口的 `run` 运行本机试玩，验证一次输入和反馈。告诉作者源码在哪、怎么玩、哪些未验证。不能操作浏览器时给出本机地址，标明交互待验。默认不上传、不发布、不操作设备。
 
 下一次直接打开同一工程，说“继续改……”或“再做一个……”。无需重复本指南。

@@ -1,8 +1,8 @@
 # 用 WorkBuddy 或 Codex 做第一个作品
 
-**会前只需装 WorkBuddy，打开试着说句话。** 现场从组织方领取[与电脑系统匹配的 AICookie-Workshop ZIP](docs/offline.md#收到-zip-后)，解压到一个新文件夹，再让 WorkBuddy 打开含 `AGENTS.md`、`workbuddy.py` 和 `tools/` 的那一层。不要从压缩包内直接打开某个文件。参与者无需 GitHub 账号。
+装好 WorkBuddy，确认可以对话。新建一个本地空白文件夹，例如 `AICookieLab`，用 WorkBuddy 打开后发送[首页指令](README.md#复制给-ai)。助手将按[启动指引](START.md)配置当前文件夹。无需自行选择包、配置 Python 或登录 GitHub。首次需要网络，活动现场也可由组织者提供[备用包](docs/offline.md)。
 
-先发[首页指令](README.md#复制给-ai)。让助手准备工具。遇到需要本人确认的系统弹窗时，再按提示处理。等助手分别说明 **S3 编译验证** 和 **电脑试玩检查** 的结果。缺工具时看[第一次准备电脑](#第一次准备电脑)。
+等助手分别说明 **S3 编译验证** 和 **电脑试玩检查** 的结果。工作区保留 `.aicookie/` 环境和 `AICookie-Workshop/` 工程。下次打开最外层，按根目录的 `AGENTS.md` 继续。
 
 ## 第一次说什么
 
@@ -18,30 +18,30 @@
 
 > 保留刚才的作品和操作。加入步数显示，赢了以后告诉我用了几步。请在同一份源码上改，重启原试玩页并验证。
 
-作品在 `ideas/` 下，默认不会提交 Git。续改时直接说作品名和修改内容，不必重复首次指令。若要再做一件，明确说“新建”，原作留在原处。把完整项目文件夹留在电脑上。换一个 AI 继续时，把这个文件夹和作品名交给它。只移动源码时也要保留版本、玩法说明和素材授权。
+作品在 `AICookie-Workshop/ideas/` 下，默认不会提交 Git。续改时直接说作品名和修改内容，不必重复首次指令。若要再做一件，明确说“新建”，原作留在原处。把完整项目文件夹留在电脑上。换一个 AI 继续时，把这个文件夹和作品名交给它。只移动源码时也要保留版本、玩法说明和素材授权。
 
 ## 换一个 AI 继续改
 
-在原工程根目录让 AI 执行下面的命令，换成你的实际文件名。Windows 将 `bash tools/workshop.sh` 替换为 `& .\tools\workshop.ps1`。
+在原活动文件夹的最外层让 AI 执行下面的命令，换成你的实际文件名。Windows 将 `bash start.sh` 替换为 `& .\start.ps1`。
 
 ```sh
-bash tools/workshop.sh run tools/creator.py handoff ideas/my-star.c
+bash start.sh run tools/creator.py handoff ideas/my-star.c
 ```
 
-命令会打印一段可复制的指令，包含相对路径、当前源码和接口的 SHA-256。它不包含源码正文，也不会上传文件。让新助手打开**同一份本地工程**，粘贴这段话，在最后补充修改要求，例如“每接五颗星，奖励一次漏接机会，其他规则不动”。若文件已变，先核对最新版本。
+命令会打印一段可复制的指令，包含相对路径、当前源码和接口的 SHA-256。它不包含源码正文，也不会上传文件。若交接文本提到内层的 tools/workshop，请按最外层 AGENTS.md 将命令前缀换为 start.sh 或 start.ps1。让新助手打开**同一份本地工程**，粘贴这段话，在最后补充修改要求，例如“每接五颗星，奖励一次漏接机会，其他规则不动”。若文件已变，先核对最新版本。
 
-换电脑前先[备份自己的源码、用例和素材](docs/development/project-handoff.md#备份作品)。查看 `iterations/VERSION`，向组织者领取适合新电脑系统的同版活动包，在新电脑准备好工具后[恢复作品](docs/development/project-handoff.md#换电脑后恢复)。新 ZIP 不含你的个人作品。
+换电脑前先[备份自己的源码、用例和素材](docs/development/project-handoff.md#备份作品)。记录 `AICookie-Workshop/iterations/VERSION`，在新电脑上用对应系统的启动脚本，在新电脑准备好工具后[恢复作品](docs/development/project-handoff.md#换电脑后恢复)。新 ZIP 不含你的个人作品。
 
 ## 第一次准备电脑
 
-普通参与者只需发送[首页指令](README.md#复制给-ai)。如果想自己操作，在解压后的工程根目录选择一行。
+普通参与者只需发送[首页指令](README.md#复制给-ai)。如果想自己操作，在最外层活动目录选择一行。
 
 | 系统 | 首次安装或复用 | 核对环境 |
 | --- | --- | --- |
-| Mac（Apple 芯片） | `bash tools/workshop.sh setup` | `bash tools/workshop.sh doctor` |
-| Windows x64（PowerShell） | `& .\tools\workshop.ps1 setup` | `& .\tools\workshop.ps1 doctor` |
+| Mac（Apple 芯片） | `bash start.sh setup` | `bash start.sh doctor` |
+| Windows x64（PowerShell） | `& .\start.ps1 setup` | `& .\start.ps1 doctor` |
 
-首次准备使用活动包里的 S3 Lite，在个人目录准备 Python 和构建工具。助手要分开告诉你两件事。
+首次准备使用活动包里的 S3 Lite，在当前活动目录的 `.aicookie/` 内准备 Python 和构建工具。助手要分开告诉你两件事。
 
 - **S3 编译验证**会试着编译一个最小程序。通过说明工具能编译这个程序。它不能直接安装到掌机。
 - **电脑试玩检查**会确认这台电脑能不能编译、链接和运行 C 程序。如果少了电脑的 C 编译器，按[电脑试玩环境](docs/development/engineering/host-setup.md)补缺，再检查这一项。
@@ -50,18 +50,18 @@ bash tools/workshop.sh run tools/creator.py handoff ideas/my-star.c
 
 ## 自己跑一遍
 
-首次准备完成后，在同一个工程根目录用本机浏览器试玩秒表。按 A 开始，再按一次暂停，按 B 清零。
+首次准备完成后，在同一个活动目录用本机浏览器试玩秒表。按 A 开始，再按一次暂停，按 B 清零。
 
 **Mac（Apple 芯片）**
 
 ```bash
-bash tools/workshop.sh run workbuddy.py examples/original/stopwatch.c
+bash start.sh run workbuddy.py examples/original/stopwatch.c
 ```
 
 **Windows x64（PowerShell）**
 
 ```powershell
-& .\tools\workshop.ps1 run workbuddy.py examples/original/stopwatch.c
+& .\start.ps1 run workbuddy.py examples/original/stopwatch.c
 ```
 
 想改成自己的作品，可说“请把秒表另存为我的作品，增加一次计时记录，保留原示例”。同名时先选新名字。程序会在本机执行 C 代码，只使用可信源码。

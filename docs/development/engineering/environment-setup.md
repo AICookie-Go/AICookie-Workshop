@@ -2,16 +2,20 @@
 
 ## 现场先验证 S3 Lite
 
-**参加工作坊先看这里。** 会前只需装 WorkBuddy。现场按[活动包说明](../../offline.md)打开解压目录，让助手在根目录选一行执行。普通参与者无需访问私有仓库，也无需手动安装完整版 ESP-IDF。
+**先读仓库根目录 [START.md](../../../START.md)。** 会前只需装 WorkBuddy。现场打开一个空白活动文件夹，完整路径用简短英文，不含空格和特殊字符。发给助手[公开仓库链接](https://github.com/AICookie-Go/AICookie-Workshop)，让它将对应系统的 `start.sh` 或 `start.ps1` 单独保存到活动目录，按 START.md 核对脚本 SHA-256 后在这一层运行。
 
 | 本机系统 | 首次安装或复用 | 已装好时检查 |
 | --- | --- | --- |
-| Apple 芯片 Mac | `bash tools/workshop.sh setup` | `bash tools/workshop.sh doctor` |
-| Windows x64 PowerShell | `& .\tools\workshop.ps1 setup` | `& .\tools\workshop.ps1 doctor` |
+| Apple 芯片 Mac | `bash start.sh setup` | `bash start.sh doctor` |
+| Windows x64 PowerShell | `& .\start.ps1 setup` | `& .\start.ps1 doctor` |
 
-`setup` 使用个人目录中的 Python 和构建工具，验证最小 ESP32-S3 程序能否编译，并另查本机 C11 工具。两项都通过后，返回[工作坊引导](../../../create/index.md#先听创意)。续改直接用 `run`，不重复安装。只有电脑 C 编译器未通过时，按[电脑试玩环境](host-setup.md)修复该项。
+`setup` 先找启动脚本旁边[对应平台的完整 ZIP](../../offline.md)。若未预放同名文件，脚本会匿名下载 [v0.2.0 活动包](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0)。SHA-256 通过后，解压到 `AICookie-Workshop/`，工具环境放在同一层的 `.aicookie/`。不必手动解压或安装完整 ESP-IDF。
 
-缺少同版资源或校验不符时，请组织者核对活动包，保留已有环境和作品。不要自行改用其他板型的 SDK。验证用的小程序不能安装到 M1。正式出包仍需匹配的[板级 SDK](../../../sdk/m1/README.md)，本版尚未提供。
+分别核对最小 ESP32-S3 程序编译和本机 C11 试玩检查。两项通过后再问创意。个人作品保存在 `AICookie-Workshop/ideas/`。续改在原活动目录使用 `bash start.sh run tools/creator.py list` 或 `& .\start.ps1 run tools/creator.py list` 查看已有作品，不重复安装。仅本机 C 编译器未通过时见[电脑试玩环境](host-setup.md)。
+
+若已有独立解压的 v0.2.0 原工程，可在原工程根目录沿用 `bash tools/workshop.sh setup` 或 `& .\tools\workshop.ps1 setup`，检查时把 `setup` 换成 `doctor`。不向旧工程写入新启动脚本。
+
+缺件或校验失败时保留原作和已有环境，核对同版本、同平台的完整包。不要跳过校验或改用其他板型。验证用的小程序不能安装到 M1。正式出包仍需匹配的[板级 SDK](../../../sdk/m1/README.md)，本版尚未提供。
 
 ## 需要正式 M1 应用时
 
@@ -19,11 +23,13 @@
 
 ## 先检查现有环境
 
-助手先确认正在操作创作者的电脑还是远端环境，记录系统、架构、终端、项目版本和当前改动。已有 Git 工程可运行 `git status --short --branch`，没有 Git 时核对[本机系统对应的活动 ZIP](../../offline.md#收到-zip-后)。保留 `ideas/`、原工程、其他版本的工具和代理设置。远端检查结果只能说明远端状态。
+助手先确认正在操作创作者的电脑还是远端环境，记录系统、架构、终端、项目版本和当前改动。已有 Git 工程可运行 `git status --short --branch`，没有 Git 时核对[本机系统对应的活动 ZIP](../../offline.md)。保留 `ideas/`、原工程、其他版本的工具和代理设置。远端检查结果只能说明远端状态。
 
 **只检查时不安装。** 需要安装时，先说明缺项、来源、影响范围及所需权限，按现有授权执行。只在必要时请创作者确认系统弹窗或授权。核验发行方和对应版本的签名或校验值，拒绝不匹配的包。不要写永久 PATH、覆盖其他工具链或降低系统安全策略。
 
-已准备现场工具时，从根目录选择本机对应的命令。
+通过启动脚本准备环境后，在活动文件夹里运行 `bash start.sh run tools/m1_play/flow.py doctor --target build` 或 `& .\start.ps1 run tools/m1_play/flow.py doctor --target build`。参数路径从 `AICookie-Workshop/` 内部计算。
+
+若使用原先独立解压的工程，从原工程根目录选择本机对应的命令。
 
 ```bash
 bash tools/workshop.sh run tools/m1_play/flow.py doctor --target build
@@ -45,7 +51,7 @@ python3 tools/m1_play/flow.py doctor --target build
 | --- | --- |
 | 两项均为 `FOUND`，`preflight_ok` 为真 | 只要求检查就报告结果。已要求出包且套件与工具版本匹配时，直接到[构建与测试](build-and-test.md#生成独立应用) |
 | `kit` 为 `MISSING` | 核对本版 `sdk/m1/` 是否含 game_sdk、game0 配置与分区表。若 `source` 是 `env` 或 `cli`，先验证旧覆盖路径，仅在本次调用取消失效覆盖后复查 |
-| `kit` 为 `INCOMPATIBLE` 或 `DENIED` | 按 `detail` 分清局刷接口、像素转换、四槽分区或读取权限。保留旧 SDK。匹配版本待提供时说明具体缺件和受阻步骤，不自动修补驱动或索要私仓路径 |
+| `kit` 为 `INCOMPATIBLE` 或 `DENIED` | 按 `detail` 分清局刷接口、像素转换、四槽分区或读取权限。保留旧 SDK。匹配版本待提供时说明具体缺件和受阻步骤，不自动修补驱动或索要内部访问权限 |
 | `kit` 可用，`idf` 为 `UNAVAILABLE` | 按下方顺序先复用或激活，再按授权补缺。若 IDF 可用、套件有误，只处理套件 |
 
 **当前交付状态**　仓库已约定套件目录，正式文件待提供。构建套件未就绪时，保留源码及试玩，不为受阻的出包先安装大型工具链。用户明确要求单独准备 IDF 时，可独立完成下面的步骤，单列 M1 仍缺什么。

@@ -1,3 +1,5 @@
 tools/lite/*.json text eol=lf
 tools/lite/*.txt text eol=lf
 tools/workshop.sh text eol=lf
+start.sh text eol=lf
+start.ps1 text eol=lf

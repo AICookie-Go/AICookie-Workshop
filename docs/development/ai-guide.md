@@ -1,12 +1,21 @@
 # AI 开发指南
 
-[工作坊首次准备](../../create/index.md) · [工程规则](../../AGENTS.md) · [WorkBuddy 与本机使用](../../WORKBUDDY.md) · [技能索引](../../skills/README.md)
+[工作坊首次准备](../../START.md) · [工程内创作](../../create/index.md) · [工程规则](../../AGENTS.md) · [WorkBuddy 与本机使用](../../WORKBUDDY.md) · [技能索引](../../skills/README.md)
 
 ## 先识别本次的源码和目标
 
-**线下首次开始**　使用组织方[系统专用 ZIP](../offline.md#收到-zip-后)解压出的本地工程，不要求参与者下载私仓。按[现场准备](../../skills/play-setup/SKILL.md#现场准备)执行 `setup`，分别确认最小 S3 程序的编译结果和本机 C11 工具的工作状态。两项通过后再问创意，已有明确想法直接沿用。仅检查或安装时报告后停止，续改直接复用。
+**首次开始**　作者在 WorkBuddy 打开一个空白活动文件夹并提供[公开仓库链接](https://github.com/AICookie-Go/AICookie-Workshop)。先读仓库根目录 [START.md](../../START.md)。确认整个路径简短且为英文，不含空格和特殊字符。只下载本机需要的启动脚本，保存在该目录。按 START.md 校验脚本的 SHA-256，匹配后再执行。不要在克隆的源码仓里运行启动脚本。
 
-活动环境下，本文中的 `run …` 在 Apple 芯片 Mac 前加 `bash tools/workshop.sh`，在 Windows x64 PowerShell 前加 `& .\tools\workshop.ps1`。其他页面中直接调用 `python3` 的创作和试玩命令同样用现场入口的 `run` 执行。
+| 系统 | 首次准备 | 续改时查看作品 |
+| --- | --- | --- |
+| Mac（Apple 芯片） | `bash start.sh setup` | `bash start.sh run tools/creator.py list` |
+| Windows x64 PowerShell | `& .\start.ps1 setup` | `& .\start.ps1 run tools/creator.py list` |
+
+`setup` 优先读取脚本旁同名的完整活动 ZIP，否则匿名下载对应的 v0.2.0 包。通过 SHA-256 校验后解压到 `AICookie-Workshop/`，在同一层的 `.aicookie/` 准备工具。作品位于 `AICookie-Workshop/ideas/`。[现场准备](../../skills/play-setup/SKILL.md#现场准备)需要分别确认 S3 最小程序编译和本机 C11 检查。两项通过后再问创意，已收到的要求直接沿用。仅检查或安装时报告后停止。
+
+**继续改**　打开原活动目录，直接用 `run`。本文的 `run …` 在 Mac 前加 `bash start.sh`，在 Windows 前加 `& .\start.ps1`。参数中的路径从工程内部计算，例如 `bash start.sh run tools/creator.py check ideas/light-box.c`。子目录文档或交接指令中的 `python3` 用同一入口加 `run` 替换。
+
+**已有独立解压的旧工程**　原来就在工程内使用 `bash tools/workshop.sh` 或 `& .\tools\workshop.ps1` 的作者，可在原工程根目录继续用这些命令加 `run …`。无需搬动或覆盖旧工程。
 
 在作者选择的本地目录工作。Git 项目先看 `git status --short --branch`，ZIP 工程直接检查文件。仅在处理作品源码且作品不明确时用 `run tools/creator.py list` 检查 `ideas/`，该目录的作品默认不在 Git 跟踪范围内。已有作品先备份再修改，不覆盖同名文件。只读与当前任务匹配的仓库内技能，无需全局安装。
 
