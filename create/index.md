@@ -25,6 +25,12 @@
 
 作者只想讨论时先讨论。只想试玩示例、诊断工具、构建 M1 或预览已有 BIN 时，在本地 [入口表](../README.md#我从哪里开始)选择对应任务，不重复安装或创建作品。仅预览 BIN 不依赖作品源码和编译器。仅准备环境时，给出结果后停止。
 
+## 要求生成 BIN 时
+
+仅当作者要求生成 M1 V1.1 应用时执行。v0.3.0 用户先按 [START.md](../START.md#已有-v030-活动文件夹) 另存新版入口，用 `start-m1.sh` 或 `start-m1.ps1` 替换下文脚本名，保留旧作。确认原活动目录内的源码，在最外层运行 `bash start.sh bin ideas/foo.c` 或 Windows PowerShell 的 `& .\start.ps1 bin ideas/foo.c`。把 `ideas/foo.c` 换成实际文件，也可用 `examples/original/stopwatch.c`。无需另找仓库或复制驱动。
+
+首次出包优先使用同层 `AICookie-M1-v0.4.0.zip`，否则从工作坊 v0.4.0 Release 获取。校验安装后可离线复用。按[构建技能](../skills/play-build/SKILL.md)核对 `builds/` 下本次独立目录内的应用 BIN 和 `build-report.json`，报告实际路径。出包不上传、不刷机。Windows 原生与真机效果另验。
+
 ## 交给本地工程
 
 新作按[创作规则](../AGENTS.md#本地作品)存入 `AICookie-Workshop/ideas/`。修改已有作品先保存可恢复副本，保留其他作品和测试。用现场入口的 `run` 运行本机试玩，验证一次输入和反馈。告诉作者源码在哪、怎么玩、哪些未验证。不能操作浏览器时给出本机地址，标明交互待验。默认不上传、不发布、不操作设备。

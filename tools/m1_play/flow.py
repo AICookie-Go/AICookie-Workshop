@@ -21,6 +21,7 @@ RUNTIME = HERE.parents[1] / "main/play_runtime"
 sys.path.insert(0, str(HERE.parent))
 from verify_firmware import verify_app
 from idf_env import VERSION, resolve_idf
+from module_versions import versions
 
 MAX_APP = 0x260000  # Existing generator ceiling, not an upload or installation approval.
 
@@ -34,7 +35,10 @@ def level(title, chart):
 
 
 def generate(kit, out, title=None, chart=None, play_source=None):
+    profile = kits.profile(kit)
     if play_source is None:
+        if profile:
+            raise ValueError("联调版 Game SDK 支持 --source。旧双轨飞行 --title 需要外接配套完整版 SDK。")
         header = level(title, chart)
     else:
         if chart is not None or title is not None or play_source.suffix != ".c":
@@ -50,12 +54,13 @@ def generate(kit, out, title=None, chart=None, play_source=None):
     shutil.copytree(kit / "game_sdk", out / "game_sdk", ignore=shutil.ignore_patterns(".git", "build"))
     shutil.copyfile(kit / "partitions.csv", out / "partitions.csv")
     (out / "game0").mkdir()
-    for filename in ("sdkconfig", "sdkconfig.defaults", "dependencies.lock"):
+    files = ("sdkconfig.defaults",) if profile else ("sdkconfig", "sdkconfig.defaults", "dependencies.lock")
+    for filename in files:
         source = kit / "game0" / filename
         if source.is_file():
             shutil.copyfile(source, out / "game0" / filename)
     cache = kit / "game0/managed_components/espressif__esp_codec_dev"
-    if cache.is_dir():
+    if not profile and cache.is_dir():
         shutil.copytree(cache, out / "game0/managed_components" / cache.name)
     main = out / "game0/main"
     if play_source is None:
@@ -63,16 +68,29 @@ def generate(kit, out, title=None, chart=None, play_source=None):
         (main / "level.h").write_text(header)
         metadata = dict(title=title, chart=chart)
     else:
-        shutil.copytree(HERE / "open", main)
-        for name in ("sound.c", "idf_component.yml"):
-            shutil.copyfile(HERE / "src" / name, main / name)
+        main.mkdir()
+        shutil.copyfile(HERE / "open/play.h", main / "play.h")
+        shutil.copyfile(HERE / "src/sound.c", main / "sound.c")
         (main / "play.c").write_bytes(code)
+        metadata = dict(kind="source", source_sha256=hashlib.sha256(code).hexdigest())
+        extra = definitions = ""
+        if profile:
+            shutil.copyfile(HERE / "open/game0_main.c", main / "game0_main.c")
+            shutil.copytree(kit / "audio", out / "game0/components/m1_audio")
+            extra = " m1_audio"
+            definitions = 'target_compile_definitions(${COMPONENT_LIB} PRIVATE AICOOKIE_M1_V11=1)\n'
+            metadata.update(versions(kit), board=profile["board"], launcher_reference=profile["launcher_reference"],
+                            adapter=profile["adapter"], sdk_stage=profile["status"],
+                            app_limit_bytes=profile["app_limit_bytes"],
+                            expected_partition_sha256=profile["partition_sector_sha256"])
+        else:
+            shutil.copyfile(HERE / "src/legacy_open.c", main / "game0_main.c")
+            shutil.copyfile(HERE / "src/idf_component.yml", main / "idf_component.yml")
         (main / "CMakeLists.txt").write_text(
             'idf_component_register(SRCS "game0_main.c" "play.c" "sound.c"\n'
-            '    INCLUDE_DIRS "." PRIV_REQUIRES game_sdk esp_timer esp_driver_i2s)\n')
-        metadata = dict(kind="source", source_sha256=hashlib.sha256(code).hexdigest())
-    if os.getenv("AICOOKIE_LITE"):
-        # The offline archive has esp_codec_dev, without the registry's namespace.
+            '    INCLUDE_DIRS "." PRIV_REQUIRES game_sdk esp_timer esp_driver_i2s' + extra + ')\n' + definitions)
+    if not profile and os.getenv("AICOOKIE_LITE"):
+        # Legacy external kits use the codec supplied by the offline archive.
         cmake = main / "CMakeLists.txt"
         cmake.write_text(cmake.read_text().replace("PRIV_REQUIRES game_sdk", "PRIV_REQUIRES esp_codec_dev game_sdk"))
     shutil.copytree(RUNTIME, main / "play_runtime")
@@ -86,7 +104,10 @@ def generate(kit, out, title=None, chart=None, play_source=None):
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
 list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../game_sdk")
-""" + f"project({project})\n"
+"""
+    if profile:
+        config += 'set(PROJECT_VER "dev-' + metadata["source_sha256"][:12] + '")\n'
+    config += f"project({project})\n"
     if play_source is None:
         config += 'target_link_options(flight.elf PRIVATE "-Wl,--wrap=game_profile_commit" "-Wl,--wrap=launcher_eeprom_init")\n'
     (out / "game0/CMakeLists.txt").write_text(config)
@@ -111,27 +132,42 @@ def validate_image(image, limit=MAX_APP):
     return sha
 
 
-def build(out, session=None):
+def build(out, session=None, *, print_report=True):
     cmd, env = session or resolve_idf()
-    limit = min(MAX_APP, kits.slot_limit(out / "partitions.csv"))
+    metadata = json.loads((out / "level.json").read_text(encoding="utf-8"))
+    bundled = metadata.get("adapter") == "m1-v11"
+    limit = min(MAX_APP, kits.slot_limit(out / "partitions.csv"), metadata.get("app_limit_bytes", MAX_APP))
+    if bundled:
+        env = dict(env, IDF_COMPONENT_MANAGER="0", IDF_SKIP_CHECK_SUBMODULES="1")
     # Keep ESP-IDF's generic full-flash instructions out of the creator console.
     log_path = out / "build.log"
     print(f"ESP32-S3 · 正在构建独立应用，日志 {log_path}", flush=True)
     with log_path.open("wb") as log:
-        proc = subprocess.run(cmd + ["-D", "IDF_TARGET=esp32s3", "build"],
+        proc = subprocess.run(cmd + ["-D", "IDF_TARGET=esp32s3", "app" if bundled else "build"],
                               cwd=out / "game0", env=env, stdout=log, stderr=subprocess.STDOUT)
     if proc.returncode:
         raise ValueError(f"构建退出码 {proc.returncode}，请检查 {log_path}")
     image = image_path(out)
     sha = validate_image(image, limit)
-    metadata = json.loads((out / "level.json").read_text(encoding="utf-8"))
+    if bundled:
+        table = (out / "game0/build/partition_table/partition-table.bin").read_bytes()
+        sector_sha = hashlib.sha256(table.ljust(4096, b"\xff")).hexdigest()
+        if sector_sha != metadata["expected_partition_sha256"]:
+            raise ValueError("生成的分区表与 M1 V1.1 参考布局不同，请检查套件版本")
+        header = image.read_bytes()
+        app_version = header[48:80].split(b"\0")[0].decode("ascii")
+        if (header[80:112].split(b"\0")[0] != b"authored_play"
+                or app_version != "dev-" + metadata["source_sha256"][:12]):
+            raise ValueError("应用名称或内嵌的源码版本不符")
+        metadata.update(app_version=app_version, partition_sector_sha256=sector_sha)
     if "source_sha256" in metadata and digest(out / "game0/main/play.c") != metadata["source_sha256"]:
         raise ValueError("工程副本与原始源码摘要不一致")
     report = dict(metadata, target="esp32s3", idf=VERSION, file=str(image), bytes=image.stat().st_size,
                   sha256=sha, partitions_sha256=digest(out / "partitions.csv"),
                   limit_bytes=limit, kind="m1-app-candidate", device="NOT RUN")
     (out / "build-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False), flush=True)
+    if print_report:
+        print(json.dumps(report, ensure_ascii=False), flush=True)
     return image
 
 
@@ -224,6 +260,8 @@ def preview_image(args, image, out, title):
 def build_source(args):
     paths, session = preflight(args, "build")
     if args.title:
+        if kits.profile(paths["kit"]):
+            raise ValueError("内置 SDK 仅用于单文件 --source，双轨飞行 --title 请指定配套完整版 --kit")
         kits.check_headers(paths["kit"] / "game_sdk", kits.FLIGHT_HEADERS)
     out = fresh_output(args.out)
     print(f"Project: {out}", flush=True)
@@ -240,6 +278,8 @@ def build_source(args):
 
 
 def confirm(out, approved, adapter):
+    if (out / "game0/components/m1_audio").is_dir():
+        raise ValueError("联调版仅交付应用 BIN，不适用于旧临时写机流程")
     image = image_path(out)
     if not re.fullmatch("[0-9a-f]{64}", approved) or approved != (out / "preview.sha256").read_text() or digest(image) != approved:
         raise ValueError("Approval must match the exact preview")

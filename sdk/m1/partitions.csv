@@ -1,0 +1,17 @@
+# AICookie M1 分区表（玩法固件工程用副本，与 AICookie-M1/partitions.csv 保持同步！）
+# 两个工程共用同一块 Flash，运行时 bootloader 读的是 Launcher 烧入的那份表；
+# 本副本仅供玩法固件构建时做布局/大小检查，任何布局改动必须两个文件同步修改。
+# 引导映射：otadata seq -> 槽 (seq-1)%4；槽号 = subtype&0x0F：game_0~game_3=ota_0~ota_3(槽0~3)。
+# Launcher（LVGL UI）驻留 factory：只能 USB 串口烧录升级，无云端升级、无双备份。
+# 玩法固件大小上限：单玩法不超过 2.4 MB，game_0~game_3 各 2.94 MB（0x2f0000）。
+# Name,         Type, SubType,  Offset,    Size,     Flags
+nvs,            data, nvs,      0x9000,    0x6000,
+otadata,        data, ota,      0xf000,    0x2000,
+phy_init,       data, phy,      0x11000,   0x1000,
+factory,        app,  factory,  0x20000,   0x300000,
+assets,         data, fat,      0x320000,  0x100000,
+game_0,         app,  ota_0,    0x420000,  0x2f0000,
+game_1,         app,  ota_1,    0x710000,  0x2f0000,
+game_2,         app,  ota_2,    0xa00000,  0x2f0000,
+game_3,         app,  ota_3,    0xcf0000,  0x2f0000,
+coredump,       data, coredump, 0xfe0000,  0x20000,

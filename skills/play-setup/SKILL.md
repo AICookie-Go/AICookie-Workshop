@@ -11,7 +11,7 @@ description: 线下首次安装或复用 S3 Lite，分别确认最小程序编�
 | --- | --- | --- |
 | 首次参加工作坊、换机或活动包报错 | 先读仓库根目录 [START.md](../../START.md)，再按[现场准备](#现场准备)操作 | 两项通过后回到作者的目标。仅准备工具时报告结果即停 |
 | 电脑试玩、主机回放或续改缺工具 | [电脑试玩环境](../../docs/development/engineering/host-setup.md) · Bash 或 PowerShell 入口可在没有 Python 时启动 | C11 探针通过后回到原文件。试玩现有示例不新建，小改不重走首次流程 |
-| 首次 M1 出包、构建环境异常 | [固件环境准备](../../docs/development/engineering/environment-setup.md) · `doctor --target build` | 确认构建 SDK 与 IDF。原请求包含出包才继续[构建与测试](../../docs/development/engineering/build-and-test.md#生成独立应用) |
+| 首次 M1 V1.1 出包、构建环境异常 | [固件环境准备](../../docs/development/engineering/environment-setup.md)。旧版入口先读 [START.md](../../START.md) | 仅诊断时报告工具与文件状态，原请求含出包才继续[构建与交付](../play-build/SKILL.md#从源码生成-m1-应用) |
 | 预览现有 BIN 受阻 | [固件预览](../../docs/development/engineering/simulator-testing.md#预览已有-bin) · `doctor --target preview` | 只处理面板和运行时，恢复后使用原 BIN |
 | 仅准备 IDF 或维护根目录练习 | [单独检查 IDF](../../docs/development/engineering/environment-setup.md#单独检查-esp-idf) | 只说明该工具链状态，不推断 M1 就绪 |
 
@@ -28,7 +28,7 @@ description: 线下首次安装或复用 S3 Lite，分别确认最小程序编�
 
 续改时留在活动根目录，用 `bash start.sh run tools/creator.py list` 或 `& .\start.ps1 run tools/creator.py list` 查找作品。脚本的参数路径从工程内部计算。旧版独立解压的工程仍可在原工程根目录使用 `bash tools/workshop.sh` 或 `& .\tools\workshop.ps1` 加 `setup`、`doctor` 或 `run …`，不迁移、不覆盖。
 
-S3 编译验证不包含 M1 板级 SDK、实际作品、固件预览或设备测试。正式出包另走[构建与测试](../../docs/development/engineering/build-and-test.md#生成独立应用)。
+S3 编译验证不包含 M1 板级 SDK、实际作品、固件预览或设备测试。v0.4.0 入口在首次 `bin` 时才取 M1 构建包，优先复用活动目录的 `AICookie-M1-v0.4.0.zip`。出包另走[构建与测试](../../docs/development/engineering/build-and-test.md#生成独立应用)。
 
 ## 仅处理当前目标
 

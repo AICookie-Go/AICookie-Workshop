@@ -15,6 +15,8 @@
 
 **继续改**　打开原活动目录，直接用 `run`。本文的 `run …` 在 Mac 前加 `bash start.sh`，在 Windows 前加 `& .\start.ps1`。参数中的路径从工程内部计算，例如 `bash start.sh run tools/creator.py check ideas/light-box.c`。子目录文档或交接指令中的 `python3` 用同一入口加 `run` 替换。
 
+**生成应用**　确认目标为 M1 V1.1 后，按[构建技能](../../skills/play-build/SKILL.md)从最外层运行 `bash start.sh bin ideas/foo.c` 或 `& .\start.ps1 bin ideas/foo.c`。将 `foo.c` 换成实际作品名。v0.3.0 入口或单独解压的旧工程按[升级说明](engineering/environment-setup.md#旧版工程如何升级)处理。不要用内层旧命令出包。
+
 **已有独立解压的旧工程**　原来就在工程内使用 `bash tools/workshop.sh` 或 `& .\tools\workshop.ps1` 的作者，可在原工程根目录继续用这些命令加 `run …`。无需搬动或覆盖旧工程。
 
 在作者选择的本地目录工作。Git 项目先看 `git status --short --branch`，ZIP 工程直接检查文件。仅在处理作品源码且作品不明确时用 `run tools/creator.py list` 检查 `ideas/`，该目录的作品默认不在 Git 跟踪范围内。已有作品先备份再修改，不覆盖同名文件。只读与当前任务匹配的仓库内技能，无需全局安装。
@@ -51,7 +53,7 @@
 
 ## 修改和验收
 
-审查新源码后，先用 `run tools/creator.py check ideas/light-box.c` 做主机检查。再从仓库根目录按[本机指南](../../WORKBUDDY.md)运行 `run workbuddy.py ideas/light-box.c`，示例路径换成当前作品。每次修改后重新编译启动，核对终端返回的地址、首屏和一次有效输入。只停止已核实属于本次任务的进程。无法控制浏览器时，报告编译与启动结果并给出本机地址，交互保留为未验证。
+审查新源码后，先用 `run tools/creator.py check ideas/light-box.c` 做主机检查。再从最外层活动目录按[本机指南](../../WORKBUDDY.md)运行 `run workbuddy.py ideas/light-box.c`，示例路径换成当前作品。每次修改后重新编译启动，核对终端返回的地址、首屏和一次有效输入。只停止已核实属于本次任务的进程。无法控制浏览器时，报告编译与启动结果并给出本机地址，交互保留为未验证。
 
 维护 LVGL 练习时，按键回调只派发事件，慢操作由工作任务处理。遵守 UI 锁和线程约束，先停止所有访问页面的任务、定时器和回调，再销毁对象。增加图片、字库、音频或缓存时检查连续内存、字体覆盖和素材授权。硬件行为依据当前目标的配置与实现核对，不能从其他板型推断。
 

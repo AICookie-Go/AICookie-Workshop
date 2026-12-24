@@ -1,13 +1,14 @@
-# AICookie Workshop v0.2.0, Windows x64. Copy this one file to the activity folder.
-# Windows PowerShell 5.1 or PowerShell 7. Only setup can fetch a release asset.
+# AICookie Workshop v0.4.0, Windows x64. Copy this one file to the activity folder.
+# Windows PowerShell 5.1 or PowerShell 7. Only setup and bin can fetch release assets.
 $ErrorActionPreference = 'Stop'
 $forward = @($args)
 if ($forward.Count -eq 0) { $forward = @('setup') }
 $action = $forward[0]
-if ($action -cnotin 'setup','doctor','run' -or
-    ($action -ne 'run' -and $forward.Count -ne 1) -or
+if ($action -cnotin 'setup','doctor','run','bin' -or
+    ($action -in 'setup','doctor' -and $forward.Count -ne 1) -or
+    ($action -eq 'bin' -and $forward.Count -ne 2) -or
     ($action -eq 'run' -and $forward.Count -lt 2)) {
-    throw 'Use .\start.ps1 [setup | doctor | run script.py [args...]]'
+    throw 'Use .\start.ps1 [setup | doctor | run script.py [args...] | bin ideas/my-play.c]'
 }
 if ($PSVersionTable.PSVersion -lt [version]'5.1' -or [Environment]::OSVersion.Platform -ne 'Win32NT' -or
     $env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64' -or
@@ -78,42 +79,46 @@ function Assert-WorkshopFiles([string]$Folder) {
     Assert-WorkshopPath (Join-Path $Folder 'sdk\lite\payload')
 }
 
-function Receive-WorkshopZip([string]$Destination) {
-    Write-Host "Downloading $asset from GitHub. To stay offline, put the complete ZIP next to start.ps1."
+function Receive-WorkshopZip([string]$Destination, [string]$Name, [string]$Address) {
+    Write-Host "Downloading $Name from GitHub. To stay offline, put the complete ZIP next to start.ps1."
     $curl = Join-Path $env:SystemRoot 'System32\curl.exe'
     if (Test-Path -LiteralPath $curl -PathType Leaf) {
-        & $curl -q -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 1800 --retry 2 -o $Destination $url
+        & $curl -q -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 20 --max-time 1800 --retry 2 -o $Destination $Address
         if ($LASTEXITCODE -eq 0) { return }
     }
-    throw "Download unavailable. Ask the host for $asset, put it next to start.ps1 and run setup again."
+    throw "Download unavailable. Ask the host for $Name, put it next to start.ps1 and retry."
+}
+
+function Expand-WorkshopZip([string]$Scratch, [string]$Name, [string]$Address, [string]$Digest, [long]$Size = 0) {
+    $zip = Join-Path $activity $Name
+    Assert-WorkshopPath $zip
+    if (!(Test-Path -LiteralPath $zip)) {
+        $zip = Join-Path $Scratch $Name
+        Receive-WorkshopZip $zip $Name $Address
+    } else {
+        Write-Host "Using the local $Name"
+    }
+    Assert-WorkshopPath $zip
+    # Hold the verified file open without write/delete sharing through extraction.
+    $stream = [IO.File]::OpenRead($zip)
+    try {
+        if (($Size -gt 0 -and $stream.Length -ne $Size) -or (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $Digest) {
+            throw "Invalid ZIP size or SHA-256. Ask the host for the complete $Name. No existing ZIP was changed."
+        }
+        Write-Host "Verified $Name. Extracting to the activity folder."
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip, (Join-Path $Scratch 'content'))
+    } finally {
+        $stream.Dispose()
+    }
 }
 
 function Install-WorkshopProject {
     $scratch = Join-Path $activity ('.install-' + [guid]::NewGuid().ToString('N'))
     New-Item -Path $scratch -ItemType Directory | Out-Null
     try {
-        $zip = Join-Path $activity $asset
-        Assert-WorkshopPath $zip
-        if (!(Test-Path -LiteralPath $zip)) {
-            $zip = Join-Path $scratch $asset
-            Receive-WorkshopZip $zip
-        } else {
-            Write-Host "Using the local $asset"
-        }
-        Assert-WorkshopPath $zip
-        # Hold the verified file open without write/delete sharing through extraction.
-        $stream = [IO.File]::OpenRead($zip)
-        try {
-            if ($stream.Length -ne 239295055 -or (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $expected) {
-                throw "Invalid ZIP size or SHA-256. Ask the host for the complete $asset. No existing ZIP was changed."
-            }
-            Write-Host 'Verified the Windows v0.2.0 ZIP. Extracting to the activity folder.'
-            Add-Type -AssemblyName System.IO.Compression.FileSystem
-            [IO.Compression.ZipFile]::ExtractToDirectory($zip, $scratch)
-        } finally {
-            $stream.Dispose()
-        }
-        $staged = Join-Path $scratch 'AICookie-Workshop'
+        Expand-WorkshopZip $scratch $asset $url $expected 239295055
+        $staged = Join-Path $scratch 'content\AICookie-Workshop'
         Assert-WorkshopFiles $staged
         [IO.File]::WriteAllText((Join-Path $staged $marker), $expected)
         # Directory.Move fails rather than merging with an existing project.
@@ -122,6 +127,53 @@ function Install-WorkshopProject {
         Assert-WorkshopPath $scratch
         [IO.Directory]::Delete($scratch, $true)
     }
+}
+
+function Assert-M1Tree([IO.DirectoryInfo]$Folder) {
+    foreach ($entry in $Folder.EnumerateFileSystemInfos()) {
+        if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "M1 module contains a link or junction at $($entry.FullName). No files were replaced."
+        }
+        if ($entry -is [IO.DirectoryInfo]) { Assert-M1Tree $entry }
+    }
+}
+
+function Assert-M1Module([string]$Folder) {
+    Assert-WorkshopPath $Folder
+    if (![IO.Directory]::Exists($Folder)) { throw "Missing M1 module folder at $Folder." }
+    Assert-M1Tree ([IO.DirectoryInfo]::new($Folder))
+    $checks = @{
+        'tools\workshop_bin.py' = 'e3fb68aa3c7eb1f4ba58918ad0309e10a405e8301811fffc833ecbe189b44cb7'
+        'module.json' = '0f40bab88076a56a9a91fbb626ace1cf08e00714dbfd3f7a583cfc182300c1b6'
+    }
+    foreach ($relative in $checks.Keys) {
+        $file = Join-Path $Folder $relative
+        Assert-WorkshopPath $file
+        if (![IO.File]::Exists($file) -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $checks[$relative]) {
+            throw "Missing or changed M1 v0.4.0 file at $file. Nothing will be replaced."
+        }
+    }
+}
+
+function Initialize-M1Module {
+    $target = Join-Path $workshop 'm1-v0.4.0'
+    Assert-WorkshopPath $target
+    if (!(Test-Path -LiteralPath $target)) {
+        $scratch = Join-Path $activity ('.m1-' + [guid]::NewGuid().ToString('N'))
+        New-Item -Path $scratch -ItemType Directory | Out-Null
+        try {
+            $address = 'https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.4.0/AICookie-M1-v0.4.0.zip'
+            Expand-WorkshopZip $scratch 'AICookie-M1-v0.4.0.zip' $address '129daf8004d0e597f98ba4628cd6d3f6efded651867484041008bc4b755316eb'
+            $staged = Join-Path $scratch 'content'
+            Assert-M1Module $staged
+            [IO.Directory]::Move($staged, $target)
+        } finally {
+            Assert-WorkshopPath $scratch
+            [IO.Directory]::Delete($scratch, $true)
+        }
+    }
+    Assert-M1Module $target
+    Write-Host 'Verified M1 v0.4.0. Building a local app BIN for M1 V1.1 only. No device will be flashed.'
 }
 
 Assert-WorkshopPath $PSCommandPath
@@ -163,8 +215,10 @@ Never invoke the internal scripts directly or call global Python. Check with & .
 Projects live in AICookie-Workshop/ideas/. Pass paths relative to AICookie-Workshop, e.g. ideas/my-play.c.
 List existing work with & .\start.ps1 run tools/creator.py list before creating a new file.
 Check the requested file with & .\start.ps1 run tools/creator.py check ideas/my-play.c or test if it has cases.
-Preview with & .\start.ps1 run workbuddy.py ideas/my-play.c, using the actual file name.
-Resume the existing work. Keep it local unless authorized to publish or use a device.
+Preview with & .\start.ps1 run workbuddy.py ideas/my-play.c --port 0, using the actual file name.
+When asked for a BIN, use & .\start.ps1 bin ideas/my-play.c or & .\start.ps1 bin examples/original/stopwatch.c.
+For a play.c error, use the first reported line to fix a copy and retest. Keep compiler checks enabled.
+The BIN is a local app for M1 V1.1 only. Do not flash it. Resume existing work and keep it local.
 '@
         $writer = [IO.File]::Open($guide, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
         try {
@@ -177,6 +231,26 @@ Resume the existing work. Keep it local unless authorized to publish or use a de
 if (!(Test-Path -LiteralPath $tempPath -PathType Container)) { throw 'Run .\start.ps1 setup first.' }
 Assert-WorkshopOwner $cache
 Assert-WorkshopPath (Join-Path $cache '09967576cc91\python\python.exe')
+if ($action -eq 'bin') {
+    $source = [string]$forward[1]
+    if ([IO.Path]::IsPathRooted($source) -or $source -cnotmatch '\.c\z' -or
+        $source -match '[:*?"<>|\x00-\x1f]|(^|[\\/])\.\.([\\/]|$)') {
+        throw 'Pass one relative .c path, e.g. ideas/my-play.c or examples/original/stopwatch.c.'
+    }
+    $fullSource = [IO.Path]::GetFullPath((Join-Path $workshop $source))
+    Assert-WorkshopPath $fullSource
+    $examples = Join-Path $workshop 'examples\original'
+    if ((!$fullSource.StartsWith("$ideas\", [StringComparison]::OrdinalIgnoreCase) -and
+         !$fullSource.StartsWith("$examples\", [StringComparison]::OrdinalIgnoreCase)) -or
+        ![IO.File]::Exists($fullSource)) {
+        throw 'Choose an existing .c file in ideas/ or examples/original/.'
+    }
+    $probe = Join-Path $cache '09967576cc91\probe.sha256'
+    Assert-WorkshopPath $probe
+    if (![IO.File]::Exists($probe)) { throw 'Run .\start.ps1 setup before bin.' }
+    Initialize-M1Module
+    $forward = @('run', 'm1-v0.4.0/tools/workshop_bin.py', $source)
+}
 $sessionPaths = @{
     AICOOKIE_WORKSHOP_HOME = $cache
     M1_OUTPUT = $builds

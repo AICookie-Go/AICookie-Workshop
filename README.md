@@ -20,6 +20,7 @@
 1. **新建一个活动文件夹。** 在 WorkBuddy 里打开本地空文件夹，例如 `AICookieLab`。选一个英文短路径，避免中文和空格。
 2. **[复制一句话给 WorkBuddy](#复制给-ai)。** 助手会按电脑系统取得精简包，在这个文件夹里安装，验证编译和试玩工具。首次需联网，现场可用[预先准备的完整 ZIP](docs/offline.md)。
 3. **说说你的创意。** 作品存在 `AICookie-Workshop/ideas/`，环境存在旁边的 `.aicookie/`。以后打开同一个活动文件夹，可以改原作或创作第二个游戏。
+4. **想带到掌机上时**，告诉助手“请把刚才的作品生成 M1 V1.1 应用 BIN，告诉我文件在哪里”。[生成应用](#从电脑到掌机)只在电脑上完成，不上传、不刷机。
 
 [启动指引](START.md) · [活动包下载](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) · [WorkBuddy 教程](WORKBUDDY.md)
 
@@ -32,12 +33,12 @@
 | 用 AI 做个新游戏或工具 | [复制创作指令](#复制给-ai) · [新手教程](WORKBUDDY.md) · [AI 开发指南](docs/development/ai-guide.md) |
 | 继续修改，或换一个助手 | [修改原作](WORKBUDDY.md#如何改第二版) · [交给另一个助手](WORKBUDDY.md#换一个-ai-继续改) · [备份与换电脑](docs/development/project-handoff.md) |
 | 加图片、中文、交互或联网能力 | [素材与字体](assets/README.md) · [接口支持范围](docs/sdk.md) · [硬件资料](docs/hardware-design/README.md) |
-| 准备编译环境，生成 M1 应用 BIN | [环境准备](docs/development/engineering/environment-setup.md) · [构建与测试](docs/development/engineering/build-and-test.md) |
+| 把作品生成 M1 V1.1 应用 BIN | [一句话出包](WORKBUDDY.md#满意后再考虑掌机) · [环境准备](docs/development/engineering/environment-setup.md) · [构建与测试](docs/development/engineering/build-and-test.md) |
 | 直接预览手里的 BIN | [固件预览](docs/development/engineering/simulator-testing.md#预览已有-bin) · [预览套件](sdk/preview/README.md) |
 | 在自己的掌机上使用，或分享作品 | [安装与发布条件](docs/platform/README.md) · [真机验收](docs/development/release/交付与验收.md) |
 | 扩展原生工程或贡献经验 | [架构](docs/architecture.md) · [组件](components/README.md) · [贡献指南](.github/CONTRIBUTING.md) |
 
-> [入口 v0.3.0](iterations/v0.3.0.md) 支持 Apple 芯片 Mac 和 Windows x64。使用 [v0.2.0 完整活动包](iterations/v0.2.0.md)。无需 GitHub 账号。Windows 原生安装待验，正式 [M1 板级 SDK](sdk/README.md) 另行准备。
+> [工作坊入口 v0.4.0](iterations/v0.4.0.md) 沿用 [v0.2.0 活动包](iterations/v0.2.0.md)，首次生成 BIN 时再取 M1 套件。已用 [v0.3.0](iterations/v0.3.0.md) 的作者，请保留原文件夹，按 [START.md](START.md#已有-v030-活动文件夹) 另存新版入口。Windows x64 原生运行和 M1 V1.1 真机效果待验证。
 
 ## 复制给 AI
 
@@ -97,14 +98,23 @@ M1 面向 ESP32-S3，320 × 240 横屏，使用方向键和实体按键。硬件
 
 ## 从电脑到掌机
 
+先在原活动文件夹告诉助手想打包哪一件作品。比如“把我的心算十秒游戏生成 M1 V1.1 应用，只交付 BIN 和构建报告。”助手会在最外层调用启动脚本，无需换仓库或自行配置驱动。已有 v0.3.0 工程请将下表的脚本名换成按上文另存的 `start-m1.sh` 或 `start-m1.ps1`。
+
+| 在活动目录执行 | 自己的作品，按实际文件名替换 | 原版秒表 |
+| --- | --- | --- |
+| Mac（Apple 芯片） | `bash start.sh bin ideas/foo.c` | `bash start.sh bin examples/original/stopwatch.c` |
+| Windows x64（PowerShell） | `& .\start.ps1 bin ideas/foo.c` | `& .\start.ps1 bin examples/original/stopwatch.c` |
+
+首次 `bin` 优先使用启动脚本旁的 `AICookie-M1-v0.4.0.zip`，没有时从[本仓库 v0.4.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)下载。校验后安装到 `AICookie-Workshop/m1-v0.4.0/`，以后可离线复用。构建成功后打开 `builds/` 下本次新建的目录，找到 `foo.bin` 或 `stopwatch.bin` 及 `build-report.json`。
+
 | 目标 | 这一步能拿到什么 |
 | --- | --- |
 | 先在电脑上试 | 作品源码和浏览器试玩页。实际按键后再确认手感 |
-| 生成正式应用 | 匹配 SDK 就绪后，生成独立应用 BIN 和[构建报告](docs/development/engineering/build-and-test.md#核对本次结果) |
+| 生成 M1 V1.1 应用 | 供 Launcher 用户槽使用的独立应用 BIN 和[构建报告](docs/development/engineering/build-and-test.md#核对本次结果) |
 | 预览已有 BIN | 配套面板与运行时就绪后，核对加载的镜像和交互。无需重新编译 |
 | 安装与分享 | [私有推送、安装验收、公开发布](docs/platform/上传审核与下发.md)分别确认。公开作品与公开源码也分开决定 |
 
-根目录 LVGL 工程供练习。它的镜像和整机固件都不能替代 M1 Launcher 所需的独立应用。
+仅适配 **M1 V1.1**。请勿用于 V1.0 或整机烧录。根目录 LVGL 练习镜像、S3 环境测试程序均不能安装到 M1。电脑上构建成功后，掌机按键、显示、声音和返回 Launcher 仍待实机确认。
 
 ## 项目结构
 

@@ -1,0 +1,10 @@
+{
+  "adapter": "m1-v11",
+  "board": "WLX-TMDCJ-M1 V1.1",
+  "target": "esp32s3",
+  "idf": "6.0.1",
+  "launcher_reference": "1.1.0",
+  "status": "integration",
+  "app_limit_bytes": 2400000,
+  "partition_sector_sha256": "41265abc9fb068090bb21fac1491e497b6052d518d65665ba8b0bb9241150076"
+}

@@ -1,8 +1,10 @@
 # M1 创作者套件
 
-活动现场请先安装 [S3 Lite 精简环境](lite/README.md)。它包含编译工具与电脑试玩环境。
+活动现场按 [START.md](../START.md) 准备 [S3 Lite 精简环境](lite/README.md)。电脑试玩使用 v0.2.0 活动包。[生成 M1 V1.1 应用](../WORKBUDDY.md#满意后再考虑掌机)时，从最外层活动目录运行 `bash start.sh bin ideas/foo.c` 或 `& .\start.ps1 bin ideas/foo.c`，用实际作品名替换 `foo.c`。
 
-这里是随仓库与离线 ZIP 交付的固定位置。**本版提供接入规范和检查工具，正式 SDK、面板及浏览器运行时待提供。** 不要从其他作品拼装驱动。源码试玩不受影响。
+首次 `bin` 优先取活动根目录的 `AICookie-M1-v0.4.0.zip`，缺少时从[本仓发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)下载。校验后安装到 `AICookie-Workshop/m1-v0.4.0/`，以后可离线复用。套件含 [M1 Game SDK v0.1.0 联调版](m1/README.md)。固件预览所需的面板与浏览器运行时须另备，缺少这些资源仍可出包。
+
+下表供使用新版完整源码的维护者检查。请勿从旧活动包内部直接调用这些命令。
 
 | 目标 | 仓库内位置 | 预检方式 |
 | --- | --- | --- |

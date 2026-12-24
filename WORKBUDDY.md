@@ -30,7 +30,7 @@ bash start.sh run tools/creator.py handoff ideas/my-star.c
 
 命令会打印一段可复制的指令，包含相对路径、当前源码和接口的 SHA-256。它不包含源码正文，也不会上传文件。若交接文本提到内层的 tools/workshop，请按最外层 AGENTS.md 将命令前缀换为 start.sh 或 start.ps1。让新助手打开**同一份本地工程**，粘贴这段话，在最后补充修改要求，例如“每接五颗星，奖励一次漏接机会，其他规则不动”。若文件已变，先核对最新版本。
 
-换电脑前先[备份自己的源码、用例和素材](docs/development/project-handoff.md#备份作品)。记录 `AICookie-Workshop/iterations/VERSION`，在新电脑上用对应系统的启动脚本，在新电脑准备好工具后[恢复作品](docs/development/project-handoff.md#换电脑后恢复)。新 ZIP 不含你的个人作品。
+换电脑前先[备份自己的源码、用例和素材](docs/development/project-handoff.md#备份作品)。记录 `AICookie-Workshop/iterations/VERSION`，在新电脑上用对应系统的启动脚本准备好工具后[恢复作品](docs/development/project-handoff.md#换电脑后恢复)。新 ZIP 不含你的个人作品。
 
 ## 第一次准备电脑
 
@@ -80,4 +80,25 @@ bash start.sh run workbuddy.py examples/original/stopwatch.c
 
 ## 满意后再考虑掌机
 
-原试玩窗口的设备按钮会显示说明。本机源码试玩没有产生可安装固件。第一次需要应用 BIN 时看[环境准备](docs/development/engineering/environment-setup.md)。已配置就直接[构建与测试](docs/development/engineering/build-and-test.md)。手上有 BIN 时直接[预览固件](docs/development/engineering/simulator-testing.md#预览已有-bin)。本版正式 [M1 SDK 与固件预览工具](sdk/README.md)待补齐，不用自己寻找三个路径。设备安装和公开发布均单独确认。没有正式环境时请保留源码，继续本地开发。
+继续打开原活动文件夹，告诉 WorkBuddy 要打包的作品。可以直接发下面这句话。
+
+> 请把我刚才做的点灯游戏生成 M1 V1.1 独立应用。保留原作，把这次的 BIN 和构建报告路径给我。只在电脑上完成，不上传、不刷机。
+
+如果之前用的是 v0.3.0，请助手按 [START.md](START.md#已有-v030-活动文件夹) 另存新版入口，保留原脚本、环境和个人作品。执行下表命令时，将脚本名换成 `start-m1.sh` 或 `start-m1.ps1`。活动包仍是 v0.2.0，看到内层工具报告这个版本属于正常情况。
+
+### 自己生成 BIN
+
+确认 `setup` 已完成，在最外层活动文件夹按系统选一条。假如源码在 `AICookie-Workshop/ideas/foo.c`，命令里只写 `ideas/foo.c`。
+
+| 系统 | 生成自己作品的应用 | 用原版秒表试一次 |
+| --- | --- | --- |
+| Apple 芯片 Mac | `bash start.sh bin ideas/foo.c` | `bash start.sh bin examples/original/stopwatch.c` |
+| Windows x64 PowerShell | `& .\start.ps1 bin ideas/foo.c` | `& .\start.ps1 bin examples/original/stopwatch.c` |
+
+首次生成时，脚本先找活动目录里的 `AICookie-M1-v0.4.0.zip`。没有预放这个文件就从[工作坊发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)获取，校验后安装到 `AICookie-Workshop/m1-v0.4.0/`。后续构建可离线复用，WorkBuddy 对话仍需联网。网络不稳时见[现场备用说明](docs/offline.md)。
+
+### 找到这次的文件
+
+每次构建都使用 `builds/` 下的新目录。打开助手给出的本次目录，秒表对应 `stopwatch.bin`，自己的 `foo.c` 对应 `foo.bin`。把同一目录里的 `build-report.json` 一起留好，便于日后核对源码和版本。构建失败时保留原作，别把上一次的 BIN 当成这次结果。
+
+这里生成的是 **M1 V1.1 用户槽应用**，不适用于 M1 V1.0 或整机烧录。[预览已有 BIN](docs/development/engineering/simulator-testing.md#预览已有-bin)还需要单独的预览工具。构建不包含设备安装和公开发布。原生 Windows 与掌机实际显示、按键、音频和退出仍需验证。

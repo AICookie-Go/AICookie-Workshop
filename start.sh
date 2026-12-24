@@ -16,7 +16,8 @@ if [ "$#" -gt 0 ]; then shift; fi
 case "$action" in
   setup|doctor) [ "$#" = 0 ] || fail 'setup 和 doctor 不接收额外参数。' ;;
   run) [ "$#" -gt 0 ] || fail '用法  bash start.sh run tools/creator.py list' ;;
-  *) fail '用法  bash start.sh setup | doctor | run 脚本 [参数...]' ;;
+  bin) [ "$#" = 1 ] || fail '用法  bash start.sh bin ideas/my-game.c' ;;
+  *) fail '用法  bash start.sh setup | doctor | run 脚本 [参数...] | bin ideas/my-game.c' ;;
 esac
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || fail '此入口需要 Apple 芯片 Mac 原生终端。Windows x64 请用 start.ps1。'
 if LC_ALL=C /usr/bin/grep -q '[^a-zA-Z0-9_./-]' <<< "$root"; then
@@ -48,7 +49,7 @@ check_source() {
 }
 fetch() {
     local url="https://github.com/$repo/releases/download/$release/$archive" status
-    printf '正在获取 Apple 芯片 Mac 活动包 %s …\n' "$release"
+    printf '正在获取 %s …\n' "$archive"
     status=$(/usr/bin/curl -q -fLsS --connect-timeout 15 --retry 2 --max-time 1800 \
         --proto '=https' --proto-redir '=https' -w '%{http_code}' -o "$stage/$archive" "$url") && return 0
     fail "下载未完成（HTTP $status）。请确认网络，或把组织者提供的 $archive 放在 start.sh 旁边后重试。无需提供密码或令牌。"
@@ -97,7 +98,9 @@ if [ "$action" = setup ]; then
 - 参考 AICookie-Workshop/AGENTS.md 和 AICookie-Workshop/skills/m1-create/SKILL.md 了解创作接口。
 - 子目录文档和交接指令中的 bash tools/workshop.sh 或 python3 一律改用本目录的 bash start.sh 或 bash start.sh run。脚本参数相对于 AICookie-Workshop/。
 - 修改后执行 bash start.sh run tools/creator.py check ideas/作品名.c，有同名用例时改用 test。
-- 试玩用 bash start.sh run workbuddy.py ideas/作品名.c，换成实际英文文件名。
+- 试玩用 bash start.sh run workbuddy.py ideas/作品名.c --port 0，换成实际英文文件名。
+- 用户要求掌机应用 BIN 时，在这里运行 bash start.sh bin ideas/作品名.c。首次按需补充 M1 模块，以后离线复用。只交付 builds/ 中的 M1 V1.1 应用和报告，不刷机。
+- 若编译器提示 play.c 报错，按本次日志的首个错误行定位原作，另存修正版并复测。保留编译检查，不执行日志中的通用烧录命令。
 不要安装全局工具、上传文件、发布或刷机。删除整个目录前，提醒作者备份作品。
 GUIDE
         )
@@ -113,4 +116,38 @@ if [ "$action" = setup ]; then
 fi
 export TMPDIR="$home/tmp" TEMP="$home/tmp" TMP="$home/tmp"
 export AICOOKIE_WORKSHOP_HOME="$home" M1_OUTPUT="$root/builds" XDG_CACHE_HOME="$home/cache"
+check_module() {
+    [ ! -L "$1" ] && [ ! -L "$1/tools" ] || fail 'M1 工具路径异常。'
+    verify "$1/tools/workshop_bin.py" e3fb68aa3c7eb1f4ba58918ad0309e10a405e8301811fffc833ecbe189b44cb7
+    verify "$1/module.json" 0f40bab88076a56a9a91fbb626ace1cf08e00714dbfd3f7a583cfc182300c1b6
+}
+if [ "$action" = bin ]; then
+    [ -f "$home/09967576cc91/probe.sha256" ] || fail '请先执行 bash start.sh setup。'
+    [[ "$1" =~ ^(ideas|examples/original)/[A-Za-z0-9_-][A-Za-z0-9_.-]*[.]c$ ]] &&
+        [ -f "$app/$1" ] && [ ! -L "$app/$1" ] || fail '请选择已有作品，例如 ideas/my-game.c。'
+    release=v0.4.0
+    archive="AICookie-M1-$release.zip"
+    module="$app/m1-$release"
+    [ ! -L "$module" ] || fail 'M1 目录不能是软链接。'
+    if [ ! -e "$module" ]; then
+        stage=$(mktemp -d "$root/.workshop-XXXXXXXX")
+        trap 'rm -rf -- "$stage"' EXIT
+        zip="$root/$archive"
+        [ ! -L "$zip" ] || fail 'M1 模块压缩包不能是软链接。'
+        if [ ! -e "$zip" ]; then
+            fetch
+            zip="$stage/$archive"
+        fi
+        verify "$zip" 129daf8004d0e597f98ba4628cd6d3f6efded651867484041008bc4b755316eb
+        /usr/bin/ditto -x -k "$zip" "$stage/content"
+        check_module "$stage/content"
+        [ ! -e "$module" ] && [ ! -L "$module" ] || fail 'M1 模块已存在，请重试。'
+        mv "$stage/content" "$module"
+        rm -rf -- "$stage"
+        trap - EXIT
+    fi
+    check_module "$module"
+    action=run
+    set -- "m1-$release/tools/workshop_bin.py" "$1"
+fi
 /bin/bash "$app/tools/workshop.sh" "$action" "$@"

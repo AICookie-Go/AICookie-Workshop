@@ -1,5 +1,7 @@
 # 按需使用的玩法运行模块
 
+[模块版本 v0.1.0](VERSION) · [配套工具与变更记录](../../iterations/MODULES.md)
+
 在 main 下的玩法源文件引用所需头文件。各模块独立，无动态分配。运行 `bash tools/validate.sh --static` 可执行主机测试。
 
 ## 按键

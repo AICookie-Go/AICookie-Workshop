@@ -14,12 +14,23 @@ description: 从指定作品源码生成 M1 独立应用 BIN，或按明确请�
 
 ## 从源码生成 M1 应用
 
-工作坊 v0.2.0 的正式板级 SDK 待提供。已配置现场工具时，在根目录用 `bash tools/workshop.sh run tools/m1_play/flow.py doctor --target build` 或 Windows PowerShell 的 `& .\tools\workshop.ps1 run tools/m1_play/flow.py doctor --target build` 核对。套件缺失时保留作品，说明具体结果，勿用 S3 探针或练习镜像代替。
+1. 只在作者明确要求时为 **M1 V1.1** 生成应用。确认是使用 [play.h](../../tools/m1_play/open/play.h) 的自包含 C 源文件。原双轨飞行工程、额外资源或其他板型另行核对。勿以示例替代指定作品。核对源码、版本与现有改动，保留原文件。
+2. 留在最外层活动目录。若入口仍为 v0.3.0，按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口并校验。下表中的脚本名相应换成 `start-m1.sh` 或 `start-m1.ps1`。已装好的 v0.2.0 活动包和 `.aicookie/` 可继续复用，不要求另开仓库或重新安装。只在首次准备或报错时查[环境指南](../../docs/development/engineering/environment-setup.md)。
+3. 先在电脑上对可信源码做同名测试或链接检查。按系统选择一条 `bin` 命令。参数相对 `AICookie-Workshop/`，实际文件名替换 `foo.c`。不要调用活动包内旧版 `flow.py` 代替入口。
 
-1. 确认创作者选定的源码与预期版本，保留当前修改。有可用环境时直接读[构建与测试](../../docs/development/engineering/build-and-test.md#生成独立应用)。首次准备、换机或报缺项时才转[环境准备](../../docs/development/engineering/environment-setup.md#先检查现有环境)，解决后从本步继续。
-2. 根据请求选择只构建或构建并预览。缺预览工具不影响构建。只出包时不启动面板。
-3. [核对本次结果](../../docs/development/engineering/build-and-test.md#核对本次结果)。交付本次工程、源码摘要、应用 BIN 路径、目标、大小和摘要。若预览失败，保留已成功的产物，使用原 BIN 恢复。不把旧包当作本次结果。
-4. 到用户请求的阶段结束，明确未执行的项目。练习包不得代替 M1，构建和预览均不包含安装、推送或发布授权。
+| 系统 | 生成指定作品 | 作者明确要求用秒表检查时 |
+| --- | --- | --- |
+| Apple 芯片 Mac | `bash start.sh bin ideas/foo.c` | `bash start.sh bin examples/original/stopwatch.c` |
+| Windows x64 PowerShell | `& .\start.ps1 bin ideas/foo.c` | `& .\start.ps1 bin examples/original/stopwatch.c` |
+
+首次 `bin` 先找活动根目录里的 `AICookie-M1-v0.4.0.zip`，否则从[工作坊 v0.4.0 Release](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)下载。校验后安装在 `AICookie-Workshop/m1-v0.4.0/`，后续离线复用。校验或下载失败时，按[备用包指引](../../docs/offline.md)恢复，不清理作品或其他版本。
+
+## 核对与交付
+
+- [核对本次结果](../../docs/development/engineering/build-and-test.md#核对本次结果)。只认 `builds/` 下本次独立目录中的 `<作品名>.bin` 和 `build-report.json`，核对源文件摘要、板型、大小、BIN 摘要和模块版本。失败时报告首个有效错误及保留的文件，不交付旧包。
+- 编译失败先看本次 `build.log` 的第一条 `play.c` 报错，在实际作品源码中修复后再运行同一条 `bin` 命令。若 `snprintf` 可能截断，按文本最大长度增大显示缓冲区并预留终止符。保留 `-Werror`，只改源文件，不修改临时工程。
+- 报告应用与构建报告的实际路径。只出包时到此结束。需要固件预览时另查套件，预览受阻不影响交付已核验的 BIN。Windows 原生执行与掌机首启、画面、音频、操作、退出和重进均独立验收。
+- 仅为用户槽生成独立应用。不要写入 `0x0` 或 `factory`，不要执行日志里的烧录提示，不上传、不推送、不发布。
 
 ## 仅在明确维护 LVGL 根工程时
 

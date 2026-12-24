@@ -1,16 +1,24 @@
 #include "play.h"
 #include "board_pins.h"
-#include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "game_display.h"
 #include "game_keys.h"
+#include "launcher_battery.h"
+#include "launcher_boot.h"
+#include "launcher_config.h"
+#include "launcher_eeprom.h"
 #include "launcher_lcd.h"
+
+_Static_assert(BOARD_LCD_BACKLIGHT == 43 && BOARD_KEY_POWER == 45 &&
+               BOARD_KEY_F1F2 == 3 && BOARD_KEY_F4 == 5, "M1 V1.1 only");
+_Static_assert(WIDTH == GAME_LCD_WIDTH && HEIGHT == GAME_LCD_HEIGHT, "LCD geometry");
 
 extern void note(unsigned hz);
 extern bool sound_start(i2c_master_bus_handle_t bus);
+extern void sound_stop(void);
 
 void tone(unsigned hz) {
     if (hz >= 40 && hz <= 8000) note(hz);
@@ -33,40 +41,90 @@ void present(int x, int y, int w, int h) {
         game_display_flush_rect(x,y,w,h);
 }
 
-static unsigned read_keys(void) {
-    static const gpio_num_t pins[] = {
-        BOARD_KEY_F4, BOARD_KEY_F3, BOARD_KEY_UP, BOARD_KEY_DOWN,
-        BOARD_KEY_LEFT, BOARD_KEY_RIGHT, BOARD_KEY_F1, BOARD_KEY_F2
+typedef struct {
+    unsigned held, pressed;
+    bool exit_requested;
+} input_t;
+
+static portMUX_TYPE input_lock = portMUX_INITIALIZER_UNLOCKED;
+static input_t pending;
+
+// Keep scanning while the main task submits a long frame. Only this task
+// consumes key edges after initialization. No SPI or ADC work under the lock.
+static void scan_keys(void *unused) {
+    (void)unused;
+    static const struct {
+        game_key_t key;
+        unsigned bit;
+    } bindings[] = {
+        {GAME_KEY_F4, KEY_A}, {GAME_KEY_F3, KEY_B},
+        {GAME_KEY_UP, KEY_UP}, {GAME_KEY_DOWN, KEY_DOWN},
+        {GAME_KEY_LEFT, KEY_LEFT}, {GAME_KEY_RIGHT, KEY_RIGHT},
+        {GAME_KEY_F1, KEY_MENU}, {GAME_KEY_F2, KEY_HOME}
     };
-    unsigned mask = 0;
-    for (unsigned i=0; i<sizeof(pins)/sizeof(pins[0]); ++i)
-        if (!gpio_get_level(pins[i])) mask |= 1u << i;
-    return mask;
+    for (;;) {
+        game_keys_poll();
+        bool quit = game_keys_held_ms(GAME_KEY_F1F2) >= GAME_KEY_EXIT_HOLD_MS;
+        unsigned held = 0, pressed = 0;
+        for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
+            if (game_keys_down(bindings[i].key)) held |= bindings[i].bit;
+            if (game_keys_pressed(bindings[i].key)) pressed |= bindings[i].bit;
+        }
+        portENTER_CRITICAL(&input_lock);
+        pending.held = held;
+        pending.pressed |= pressed;
+        pending.exit_requested |= quit;
+        portEXIT_CRITICAL(&input_lock);
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
 }
 
-void app_main(void) {
-    launcher_lcd_init();
-    ESP_ERROR_CHECK(game_display_init());
-    game_keys_init();
+static input_t read_keys(void) {
+    portENTER_CRITICAL(&input_lock);
+    input_t result = pending;
+    pending.pressed = 0;
+    portEXIT_CRITICAL(&input_lock);
+    return result;
+}
+
+static void run_play(i2c_master_bus_handle_t bus) {
+    uint8_t slot = 0, failures = 0;
+    if (launcher_eeprom_boot_get(&slot, &failures) && slot) {
+        if (failures >= LAUNCHER_BOOT_MAX_FAIL ||
+            launcher_eeprom_boot_fail_inc() == UINT8_MAX) return;
+    }
+    if (!launcher_lcd_init()) return;
+    // V1.1 battery and F1/F2 share ADC1. The battery driver owns the unit.
+    launcher_battery_init();
+    if (!game_keys_init()) return;
+    game_keys_poll();
+    if (!game_keys_adc_ready() || game_display_init() != 0) return;
+    (void)sound_start(bus);  // Audio is optional.
     game_display_clear(0);
     play_init();
     game_display_flush();
-    launcher_lcd_display_on();
-    i2c_master_bus_handle_t bus;
-    i2c_master_bus_config_t cfg = {.i2c_port=0,.sda_io_num=BOARD_I2C_SDA,
-        .scl_io_num=BOARD_I2C_SCL,.clk_source=I2C_CLK_SRC_DEFAULT,
-        .glitch_ignore_cnt=7,.flags.enable_internal_pullup=true};
-    if (i2c_new_master_bus(&cfg,&bus)==ESP_OK) sound_start(bus);
-    const int64_t start=esp_timer_get_time();
-    unsigned held=0, prev=0, older=0;
+    if (!launcher_lcd_display_on()) return;
+    if (xTaskCreate(scan_keys, "m1_keys", 4096, NULL, 5, NULL) != pdPASS) return;
+    launcher_boot_confirm_running();
+
+    const int64_t start = esp_timer_get_time();
     for (;;) {
-        unsigned raw=read_keys();
-        unsigned stable=~((raw^prev)|(raw^older));
-        unsigned pressed=stable & raw & ~held;
-        held=(held & ~stable) | (raw & stable);
-        older=prev;
-        prev=raw;
-        play_tick((uint32_t)((esp_timer_get_time()-start)/1000),held,pressed);
+        input_t keys = read_keys();
+        if (keys.exit_requested) return;
+        play_tick((uint32_t)((esp_timer_get_time() - start) / 1000), keys.held, keys.pressed);
         vTaskDelay(1);
     }
+}
+
+void app_main(void) {
+    const i2c_master_bus_config_t cfg = {
+        .i2c_port = I2C_NUM_0, .sda_io_num = BOARD_I2C_SDA, .scl_io_num = BOARD_I2C_SCL,
+        .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7
+    };
+    i2c_master_bus_handle_t bus;
+    if (i2c_new_master_bus(&cfg, &bus) == ESP_OK && launcher_eeprom_init(bus)) {
+        run_play(bus);
+        sound_stop();
+    }
+    launcher_boot_exit_to_launcher();
 }

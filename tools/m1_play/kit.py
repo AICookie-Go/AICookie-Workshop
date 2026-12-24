@@ -1,10 +1,12 @@
 """Check M1 inputs without changing the kit, installing packages or running a panel."""
 import csv
+import json
 import os
 from pathlib import Path
 import re
 
 SDK = Path(__file__).resolve().parents[2] / "sdk"
+BUNDLED = (SDK / "m1").resolve()
 DEFAULTS = {"kit": "m1", "panel": "preview/panel/s3_simulator.py", "runtime": "preview/emu"}
 HEADERS = ("board_pins.h", "game_display.h", "game_keys.h", "launcher_lcd.h")
 FLIGHT_HEADERS = ("game_profile.h", "launcher_battery.h", "launcher_boot.h", "launcher_config.h",
@@ -83,6 +85,29 @@ def require_files(root, files):
         raise FileNotFoundError("缺少或文件为空 " + "、".join(missing))
 
 
+def profile(path):
+    """Missing metadata on the built-in kit must never select the old GPIO adapter."""
+    if path.resolve() != BUNDLED and not (path / "kit.json").exists() and not (path / "audio/m1_audio.h").exists():
+        return None
+    require_files(path, ["VERSION", "kit.json", "game0/sdkconfig.defaults",
+                         "audio/m1_audio.c", "audio/m1_audio.h", "audio/CMakeLists.txt"])
+    for component in ("game_display", "game_keys", "launcher_lcd", "launcher_battery",
+                      "launcher_boot", "launcher_eeprom"):
+        require_files(path / "game_sdk", [component + ".c", component + ".h"])
+    require_files(path / "game_sdk", ["launcher_config.h"])
+    spec = json.loads((path / "kit.json").read_text(encoding="utf-8"))
+    if (not isinstance(spec, dict) or spec.get("adapter") != "m1-v11"
+            or spec.get("board") != "WLX-TMDCJ-M1 V1.1" or spec.get("target") != "esp32s3"
+            or spec.get("idf") != "6.0.1" or spec.get("status") != "integration"
+            or spec.get("app_limit_bytes") != 2400000 or not spec.get("launcher_reference")
+            or not re.fullmatch("[0-9a-f]{64}", str(spec.get("partition_sector_sha256", "")))):
+        raise ValueError("不兼容的 M1 V1.1 套件清单，检查 kit.json 和工具版本")
+    version = (path / "VERSION").read_text(encoding="ascii").strip()
+    if not re.fullmatch(r"0\.1\.\d+", version):
+        raise ValueError("此适配器需要 Game SDK 0.1.x")
+    return spec
+
+
 def inspect(name, path):
     if name == "panel":
         require_files(path.parent, (path.name,))
@@ -107,6 +132,15 @@ def inspect(name, path):
         raise FileNotFoundError("game0 缺少 sdkconfig.defaults 或 sdkconfig")
     require_files(path, ["partitions.csv"])
     slot_limit(path / "partitions.csv")
+    spec = profile(path)
+    if spec:
+        with (path / "partitions.csv").open(encoding="utf-8-sig") as f:
+            rows = {r[0].strip(): r for r in csv.reader(f) if len(r) >= 5}
+        for i in range(4):
+            slot = rows["game_" + str(i)]
+            if (int(slot[3], 0), int(slot[4], 0)) != (0x420000 + i * 0x2F0000, 0x2F0000):
+                raise ValueError("M1 V1.1 四槽布局不匹配")
+    return spec
 
 
 def check(name, override=None):
@@ -114,10 +148,14 @@ def check(name, override=None):
     try:
         path = locate(name, override)
         result["path"] = str(path)
-        inspect(name, path)
+        spec = inspect(name, path)
+        if spec:
+            result.update(board=spec["board"], adapter=spec["adapter"],
+                          game_sdk_version=(path / "VERSION").read_text(encoding="ascii").strip(),
+                          launcher_reference=spec["launcher_reference"], stage=spec["status"])
         return dict(result, status="FOUND")
     except FileNotFoundError as exc:
-        hint = ("请由维护者补齐同版 sdk/ 下的文件，见 sdk/README.md。保留本地源码试玩。"
+        hint = ("请在新目录解压完整同版套件，保留原作品。预览工具单独提供，见 sdk/README.md。"
                 if result["source"] == "repo" else "检查指定位置或清除覆盖后使用仓库内套件。")
         return dict(result, status="MISSING", detail=str(exc), next=hint)
     except PermissionError as exc:

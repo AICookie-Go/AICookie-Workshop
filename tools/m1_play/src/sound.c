@@ -1,8 +1,12 @@
 #include "board_pins.h"
 #include "driver/i2c_master.h"
 #include "driver/i2s_std.h"
+#ifdef AICOOKIE_M1_V11
+#include "m1_audio.h"
+#else
 #include "esp_codec_dev.h"
 #include "esp_codec_dev_defaults.h"
+#endif
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -11,7 +15,11 @@
 #include <stdatomic.h>
 
 static TaskHandle_t player;
+#ifdef AICOOKIE_M1_V11
+void sound_stop(void) { m1_audio_mute(); }
+#else
 static esp_codec_dev_handle_t codec;
+#endif
 static atomic_uint blocks, errors, gaps;
 static void pump(void *arg) {
     int16_t ring[192], mono[48], stereo[96];
@@ -36,7 +44,11 @@ static void pump(void *arg) {
         if (q.used<96) continue;
         play_pcm_pop(&q,mono,48);
         for(int i=0;i<48;i++) stereo[i*2]=stereo[i*2+1]=mono[i];
+#ifdef AICOOKIE_M1_V11
+        if (!m1_audio_write(stereo, sizeof stereo)) {
+#else
         if (esp_codec_dev_write(codec,stereo,sizeof stereo)!=ESP_CODEC_DEV_OK) {
+#endif
             errors++;
             vTaskDelay(2);
         }
@@ -49,6 +61,12 @@ static void pump(void *arg) {
 void note(unsigned hz) { if(player) xTaskNotify(player,hz,eSetValueWithOverwrite); }
 void sound_report(void) {printf("PCM blocks=%u err=%u gaps8=%u\n", (unsigned)blocks,(unsigned)errors,(unsigned)gaps);}
 bool sound_start(i2c_master_bus_handle_t bus) {
+#ifdef AICOOKIE_M1_V11
+    if (!m1_audio_open(bus)) return false;
+    if (xTaskCreatePinnedToCore(pump,"tone",4096,NULL,6,&player,1)==pdPASS) return true;
+    sound_stop();
+    return false;
+#else
     if(i2c_master_probe(bus,0x18,30)!=ESP_OK) return false;
     i2s_chan_handle_t tx;
     i2s_chan_config_t chan=I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0,I2S_ROLE_MASTER);
@@ -72,4 +90,5 @@ bool sound_start(i2c_master_bus_handle_t bus) {
     esp_codec_dev_sample_info_t samples={.sample_rate=24000,.channel=2,.bits_per_sample=16,.channel_mask=3};
     if(!codec || esp_codec_dev_open(codec,&samples) || esp_codec_dev_set_out_vol(codec,20)) return false;
     return xTaskCreatePinnedToCore(pump,"tone",4096,NULL,6,&player,1)==pdPASS;
+#endif
 }

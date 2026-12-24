@@ -247,7 +247,8 @@ def main():
     commands.add_parser("handoff", help="只打印交接给 AI 的指令和版本，不含源码").add_argument("source")
     a = ap.parse_args()
     if a.action == "version":
-        return {"toolkit_version": toolkit_version()}
+        from module_versions import versions
+        return versions()
     if a.action == "handoff":
         return handoff(a.source)
     if a.action == "new":
