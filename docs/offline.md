@@ -4,16 +4,16 @@
 
 ## 收到 ZIP 后
 
-在 WorkBuddy 打开一个独立的本地活动文件夹，例如 `AICookieLab`。使用短英文路径，不含空格，建议预留 3.5 GiB。请把同一行的两个文件放在这个文件夹里，保留文件名，无需手动解压。
+在 WorkBuddy 打开一个独立的本地活动文件夹，例如 `AICookieLab`。使用短英文路径，不含空格，建议预留 3.5 GiB。请把同一行的两个文件及下方通用试玩包放在这个文件夹里，保留文件名，无需手动解压。
 
 | 电脑 | 启动脚本 | 完整活动包 |
 | --- | --- | --- |
 | Apple 芯片 Mac | [start.sh](../start.sh) | [AICookie-Workshop-v0.2.0-macos-arm64.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.2.0/AICookie-Workshop-v0.2.0-macos-arm64.zip) |
 | Windows x64 | [start.ps1](../start.ps1) | [AICookie-Workshop-v0.2.0-windows-x64.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.2.0/AICookie-Workshop-v0.2.0-windows-x64.zip) |
 
-**只做电脑试玩，准备上表两份文件即可。** 如果还要离线生成 M1 V1.1 应用，再把 [AICookie-M1-v0.4.0.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.4.0/AICookie-M1-v0.4.0.zip) 原名放到启动脚本旁。两个系统共用这一份 M1 构建包。v0.3.0 用户按 [START.md](../START.md#已有-v030-活动文件夹) 另存新版入口，后文命令使用 `start-m1.sh` 或 `start-m1.ps1`，只需复用已有环境，保留原脚本与作品。
+**两个系统还需同一份 [AICookie-Preview-v0.5.0-release.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.5.0/AICookie-Preview-v0.5.0-release.zip)**，保留在入口脚本旁，勿解压。 如果还要离线生成 M1 V1.1 应用，再把 [AICookie-M1-v0.4.0.zip](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.4.0/AICookie-M1-v0.4.0.zip) 原名放到启动脚本旁。两个系统共用这一份 M1 构建包。v0.3.0 或 v0.4.0 用户按 [START.md](../START.md#已有-v030-活动文件夹) 另存新版入口，后文命令使用 `start-050.sh` 或 `start-050.ps1`，只需复用已有环境，保留原脚本与作品。
 
-请助手对照[脚本摘要和命令](../START.md#给助手的执行步骤)检查文件。安装程序优先读取旁边的 ZIP，在 SHA-256 通过后解压，保留预放的文件。在线下载产生的临时 ZIP 在解压后自动清理。工具位于 `.aicookie/`，作品位于 `AICookie-Workshop/ideas/`。后续打开最外层，直接说要改哪件作品。
+请助手对照[脚本摘要和命令](../START.md#给助手的执行步骤)检查文件。安装程序优先读取旁边的 ZIP，在 SHA-256 通过后解压，保留预放的文件。在线下载的基础包解压后清理，试玩 ZIP 保留供复核。工具位于 `.aicookie/`，作品位于 `AICookie-Workshop/ideas/`。后续打开最外层，直接说要改哪件作品。
 
 ## 现场手动检查
 
@@ -51,7 +51,7 @@ bash start.sh run workbuddy.py examples/original/stopwatch.c
 | 遇到的情况 | 怎样继续 |
 | --- | --- |
 | 摘要错误、下载中断或平台不符 | 停止运行并核对文件名、系统、脚本和压缩包。重新领取有问题的文件，保留原工程 |
-| 试玩正常但无法生成 BIN | 保留原作，核对启动脚本是否 v0.4.0，M1 构建包是否同名且校验通过。请勿用 S3 验证程序或上次产物代替 |
+| 试玩正常但无法生成 BIN | 保留原作，核对启动脚本是否 v0.5.0，M1 构建包是否同名且校验通过。请勿用 S3 验证程序或上次产物代替 |
 | 已有同名工程 | 保留它。此前直接解压 v0.2.0 的工程可用[原版说明](https://github.com/AICookie-Go/AICookie-Workshop/blob/v0.2.0/docs/offline.md)继续，迁移前先[备份作品](development/project-handoff.md) |
 | S3 通过，电脑试玩失败 | 参考[电脑试玩检查](development/engineering/host-setup.md)，仅修复有问题的部分 |
 | 暂时无法使用 WorkBuddy | 已装好后，可按上表在本机试玩可信示例 |
@@ -60,6 +60,6 @@ bash start.sh run workbuddy.py examples/original/stopwatch.c
 ## 组织者怎么取包
 
 1. 从[公开 Release 的 Assets](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0)下载对应 ZIP 和 [SHA256SUMS.txt](https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.2.0/SHA256SUMS.txt)。GitHub 的 Source code、Code → Download ZIP 和源码归档均不含编译环境。
-2. 从 [START.md](../START.md) 的固定版本链接下载原始脚本，核对两类文件的摘要。不要把 GitHub 展示页面保存为脚本。
+2. 从 [START.md](../START.md) 的固定版本链接下载原始脚本，另取上方通用试玩包，核对摘要。不要把 GitHub 展示页面保存为脚本。
 3. 如有出包环节，还要从[工作坊 v0.4.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)领取上述 M1 构建包。保留附件原名，不要把它解压进活动包。
 4. 使用与参与者相同的平台试装并试玩秒表。有出包环节时，按上表验证首次离线构建和再次复用。Windows x64 仍需原生彩排。不要分发自己的工作目录、账号、令牌或个人作品。

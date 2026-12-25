@@ -42,7 +42,7 @@ def capabilities():
     """Describe this preview without opening the network or touching any device."""
     return {
         "preview_version": PREVIEW_VERSION, "toolkit_version": toolkit_version(),
-        "stage": "local-candidate",
+        "stage": "release",
         "header": SERVICE_API.relative_to(ROOT).as_posix(),
         "services_api_sha256": hashlib.sha256(SERVICE_API.read_bytes()).hexdigest(),
         "host": {"https_get": "ASYNC", "default_host": "api.open-meteo.com",
@@ -166,7 +166,7 @@ def handoff(arg):
     action = "test" if path.with_suffix(".test.json").is_file() else "check"
     api = hashlib.sha256(API.read_bytes()).hexdigest()
     services = service_fingerprint(path)
-    extra = (f"请按 WORKSHOP-PREVIEW.md 使用 v{PREVIEW_VERSION} 扩展，核对 play_services.h 摘要 {services}，先查询 capabilities。仅电脑端，"
+    extra = (f"请按活动根目录的启动说明使用 v{PREVIEW_VERSION} 扩展，核对 play_services.h 摘要 {services}，先查询 capabilities。仅电脑端，"
              "保留原路径及独立存档，不能生成掌机应用。\n") if services else ""
     return (
         f"请在当前 AICookie 工程继续修改 {source}，读本地 README.md 入口表和 AGENTS.md，接口有变化才查 play.h。\n"

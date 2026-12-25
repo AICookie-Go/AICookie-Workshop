@@ -23,7 +23,7 @@
 
 ## 给自己的作品生成 BIN
 
-原有 v0.3.0 活动目录按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口，将下文脚本名换成 `start-m1.sh` 或 `start-m1.ps1`，保留 v0.2.0 工具环境和已有作品。完成 `setup` 后，在活动目录最外层执行 `bash start.sh bin ideas/foo.c` 或 `& .\start.ps1 bin ideas/foo.c`。把 `ideas/foo.c` 换成实际作品，也可用 `examples/original/stopwatch.c` 检查。
+原有 v0.3.0 或 v0.4.0 活动目录按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口，将下文脚本名换成 `start-050.sh` 或 `start-050.ps1`，保留 v0.2.0 工具环境和已有作品。完成 `setup` 后，在活动目录最外层执行 `bash start.sh bin ideas/foo.c` 或 `& .\start.ps1 bin ideas/foo.c`。把 `ideas/foo.c` 换成实际作品，也可用 `examples/original/stopwatch.c` 检查。
 
 首次 `bin` 优先读取启动脚本旁的 `AICookie-M1-v0.4.0.zip`，没有时从[工作坊 v0.4.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)取得。通过校验后安装到 `AICookie-Workshop/m1-v0.4.0/`，后续构建可离线复用。出包目录为 `builds/<本次独立目录>/`，取 `<作品名>.bin` 和 `build-report.json`。仅适用 M1 V1.1 用户槽，构建不刷机、不上传。Windows 原生执行和掌机体验待验。
 

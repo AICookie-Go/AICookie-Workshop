@@ -29,7 +29,7 @@ def sha(data):
 def package(folder):
     entries = {}
     for name in FILES:
-        path = ROOT / name
+        path = ROOT / ("iterations/M1_VERSION" if name == "iterations/VERSION" else name)
         if path.resolve() != path:
             raise ValueError(f"Unexpected link at {name}")
         entries[name] = path.read_bytes()

@@ -15,13 +15,15 @@ def regular(path, directory=False):
         raise ValueError("活动扩展不允许链接或异常路径")
 
 
-def prepare(archive, app):
+def prepare(archive, app, *, install=True):
     regular(app, True)
     with zipfile.ZipFile(archive) as z:
         version = z.read("iterations/PREVIEW_VERSION").decode().strip()
-        dest = app / ("preview-v" + version)
+        dest = app / ("preview-v" + version + "-release")
         files = {name: z.read(name) for name in z.namelist() if name != "__main__.py"}
     if not dest.exists() and not dest.is_symlink():
+        if not install:
+            raise ValueError("缺少试玩扩展，请先执行 setup")
         with tempfile.TemporaryDirectory(dir=app) as stage:
             new = Path(stage) / "preview"
             for name, data in files.items():
@@ -45,9 +47,9 @@ def prepare(archive, app):
     return dest
 
 
-def main(archive, folder, action, source):
+def main(archive, folder, action, source=""):
     app = Path(folder)
-    dest = prepare(archive, app)
+    dest = prepare(archive, app, install=action != "doctor")
     if action != "bin":
         return
     sys.path.insert(0, str(dest / "tools"))

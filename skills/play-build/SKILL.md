@@ -15,7 +15,7 @@ description: 从指定作品源码生成 M1 独立应用 BIN，或按明确请�
 ## 从源码生成 M1 应用
 
 1. 只在作者明确要求时为 **M1 V1.1** 生成应用。确认是使用 [play.h](../../tools/m1_play/open/play.h) 的自包含 C 源文件。原双轨飞行工程、额外资源或其他板型另行核对。勿以示例替代指定作品。核对源码、版本与现有改动，保留原文件。
-2. 留在最外层活动目录。若入口仍为 v0.3.0，按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口并校验。下表中的脚本名相应换成 `start-m1.sh` 或 `start-m1.ps1`。已装好的 v0.2.0 活动包和 `.aicookie/` 可继续复用，不要求另开仓库或重新安装。只在首次准备或报错时查[环境指南](../../docs/development/engineering/environment-setup.md)。
+2. 留在最外层活动目录。若入口仍为 v0.3.0，按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口并校验。下表中的脚本名相应换成 `start-050.sh` 或 `start-050.ps1`。已装好的 v0.2.0 活动包和 `.aicookie/` 可继续复用，不要求另开仓库或重新安装。只在首次准备或报错时查[环境指南](../../docs/development/engineering/environment-setup.md)。
 3. 先在电脑上对可信源码做同名测试或链接检查。按系统选择一条 `bin` 命令。参数相对 `AICookie-Workshop/`，实际文件名替换 `foo.c`。不要调用活动包内旧版 `flow.py` 代替入口。
 
 | 系统 | 生成指定作品 | 作者明确要求用秒表检查时 |

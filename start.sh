@@ -98,7 +98,8 @@ if [ "$action" = setup ]; then
 - 参考 AICookie-Workshop/AGENTS.md 和 AICookie-Workshop/skills/m1-create/SKILL.md 了解创作接口。
 - 子目录文档和交接指令中的 bash tools/workshop.sh 或 python3 一律改用本目录的 bash start.sh 或 bash start.sh run。脚本参数相对于 AICookie-Workshop/。
 - 修改后执行 bash start.sh run tools/creator.py check ideas/作品名.c，有同名用例时改用 test。
-- 试玩用 bash start.sh run workbuddy.py ideas/作品名.c --port 0，换成实际英文文件名。
+- 试玩用 bash start.sh run workbuddy.py ideas/作品名.c，换成实际英文文件名，只打开本次打印的地址。
+- 用 bash start.sh run tools/creator.py capabilities 查看当前能力和指南。联网和小存档仅限电脑试玩。
 - 用户要求掌机应用 BIN 时，在这里运行 bash start.sh bin ideas/作品名.c。首次按需补充 M1 模块，以后离线复用。只交付 builds/ 中的 M1 V1.1 应用和报告，不刷机。
 - 若编译器提示 play.c 报错，按本次日志的首个错误行定位原作，另存修正版并复测。保留编译检查，不执行日志中的通用烧录命令。
 不要安装全局工具、上传文件、发布或刷机。删除整个目录前，提醒作者备份作品。
@@ -116,6 +117,40 @@ if [ "$action" = setup ]; then
 fi
 export TMPDIR="$home/tmp" TEMP="$home/tmp" TMP="$home/tmp"
 export AICOOKIE_WORKSHOP_HOME="$home" M1_OUTPUT="$root/builds" XDG_CACHE_HOME="$home/cache"
+export AICOOKIE_ENTRY="$(basename "$0" .sh)"
+preview_sha=867d4a09d7f60ddc12f0d189c106210f3fa8958376bbc9d6b6823a64919f695f
+preview_name=AICookie-Preview-v0.5.0-release.zip
+bundle="$root/$preview_name"
+if [ ! -e "$bundle" ] && [ ! -L "$bundle" ]; then
+    [ "$action" = setup ] || fail '缺少 v0.5.0 试玩包，请用当前入口执行 setup。'
+    stage=$(mktemp -d "$root/.workshop-XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    release=v0.5.0
+    archive=$preview_name
+    fetch
+    verify "$stage/$archive" "$preview_sha"
+    /bin/mv -n "$stage/$archive" "$bundle"
+    rm -rf -- "$stage"
+    trap - EXIT
+fi
+verify "$bundle" "$preview_sha"
+if [ "$action" = setup ]; then
+    /bin/bash "$app/tools/workshop.sh" setup
+fi
+py="$home/09967576cc91/python/bin/python3"
+[ -x "$py" ] && [ -f "$home/09967576cc91/probe.sha256" ] || fail '请先用当前入口执行 setup。'
+"$py" -I -B -X utf8 "$bundle" "$app" "$action" "${1:-}"
+case "$action" in
+    setup|doctor) echo 'Workshop Preview v0.5.0 PASS' ;;
+    run)
+        relative="${1#./}"
+        case "$relative" in
+            tools/creator.py|workbuddy.py|tools/m1_play/check_services.py)
+                shift
+                set -- "preview-v0.5.0-release/$relative" "$@" ;;
+        esac ;;
+esac
+if [ "$action" = setup ]; then exit 0; fi
 check_module() {
     [ ! -L "$1" ] && [ ! -L "$1/tools" ] || fail 'M1 工具路径异常。'
     verify "$1/tools/workshop_bin.py" e3fb68aa3c7eb1f4ba58918ad0309e10a405e8301811fffc833ecbe189b44cb7

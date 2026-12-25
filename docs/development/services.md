@@ -2,7 +2,7 @@
 
 [接口头](../../tools/m1_play/open/play_services.h) · [完整 C 示例](../../examples/original/connected.c) · [AI 操作步骤](../../skills/play-services/SKILL.md)
 
-活动目录先按 WORKSHOP-PREVIEW.md 准备扩展并复制示例。Mac 在活动最外层执行 `bash start-preview.sh run workbuddy.py ideas/my-weather.c`。Windows x64 将命令开头的 `bash start-preview.sh` 换成 `& .\start-preview.ps1`。维护者在完整源码根目录可将 `bash start-preview.sh run` 换成 `python3`，从 `examples/original/connected.c` 直接试玩。页面沿用原模拟器。首次停在 READY，方向键切换站点、保存选择并请求天气，A 普通读取，B 强刷。复位后显示 RESTORED 表示读回选择，再按 A 读取该站数据。默认端口占用时看命令返回的新地址，指定 `--port` 时尊重指定值。
+活动目录先按 仓库 START.md 准备扩展并复制示例。Mac 在活动最外层执行 `bash start.sh run workbuddy.py ideas/my-weather.c`。Windows x64 将命令开头的 `bash start.sh` 换成 `& .\start.ps1`。维护者在完整源码根目录可将 `bash start.sh run` 换成 `python3`，从 `examples/original/connected.c` 直接试玩。页面沿用原模拟器。首次停在 READY，方向键切换站点、保存选择并请求天气，A 普通读取，B 强刷。复位后显示 RESTORED 表示读回选择，再按 A 读取该站数据。默认端口占用时看命令返回的新地址，指定 `--port` 时尊重指定值。
 
 数据来自 [Open-Meteo](https://open-meteo.com/en/docs)，示例只向该站发两个固定地点的公开预报查询。公开使用前核对[服务条款](https://open-meteo.com/en/terms)。服务暂不可达时保留错误和重试入口。
 
@@ -29,10 +29,10 @@
 
 | 想确认什么 | 命令与依据 |
 | --- | --- |
-| 当前随仓能力 | `bash start-preview.sh run tools/creator.py capabilities` 只输出声明，不发请求 |
-| 离线输入 | `bash start-preview.sh run tools/creator.py test ideas/my-weather.c` 验证同名用例，未请求外网 |
-| 断网与重启 | `bash start-preview.sh run tools/m1_play/check_services.py` 只用回环地址与临时目录，隔离宿主缓存 |
-| 真实联网 | `bash start-preview.sh run tools/m1_play/check_services.py --live` 两次对外请求，验证 LIVE → CACHE → LIVE，重启强制断网后同站 STALE、另一站 EMPTY。若上游不可达，实时验证应失败 |
-| 自己的作品 | 用 `bash start-preview.sh run workbuddy.py ideas/my-tool.c`，替换为真实文件名。核对切换目标、连续刷新、断网重进和未缓存目标。记录实际读数和来源，存档要关闭后再打开 |
+| 当前随仓能力 | `bash start.sh run tools/creator.py capabilities` 只输出声明，不发请求 |
+| 离线输入 | `bash start.sh run tools/creator.py test ideas/my-weather.c` 验证同名用例，未请求外网 |
+| 断网与重启 | `bash start.sh run tools/m1_play/check_services.py` 只用回环地址与临时目录，隔离宿主缓存 |
+| 真实联网 | `bash start.sh run tools/m1_play/check_services.py --live` 两次对外请求，验证 LIVE → CACHE → LIVE，重启强制断网后同站 STALE、另一站 EMPTY。若上游不可达，实时验证应失败 |
+| 自己的作品 | 用 `bash start.sh run workbuddy.py ideas/my-tool.c`，替换为真实文件名。核对切换目标、连续刷新、断网重进和未缓存目标。记录实际读数和来源，存档要关闭后再打开 |
 
 协议测试走原模拟器的 `/tick`，未自动操作浏览器。服务作品仅限电脑端。操作回放、实际联网与浏览器交互需分别验证。

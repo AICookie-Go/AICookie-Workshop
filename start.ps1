@@ -1,4 +1,4 @@
-# AICookie Workshop v0.4.0, Windows x64. Copy this one file to the activity folder.
+# AICookie Workshop v0.5.0, Windows x64. Copy this one file to the activity folder.
 # Windows PowerShell 5.1 or PowerShell 7. Only setup and bin can fetch release assets.
 $ErrorActionPreference = 'Stop'
 $forward = @($args)
@@ -215,7 +215,8 @@ Never invoke the internal scripts directly or call global Python. Check with & .
 Projects live in AICookie-Workshop/ideas/. Pass paths relative to AICookie-Workshop, e.g. ideas/my-play.c.
 List existing work with & .\start.ps1 run tools/creator.py list before creating a new file.
 Check the requested file with & .\start.ps1 run tools/creator.py check ideas/my-play.c or test if it has cases.
-Preview with & .\start.ps1 run workbuddy.py ideas/my-play.c --port 0, using the actual file name.
+Preview with & .\start.ps1 run workbuddy.py ideas/my-play.c, using the actual URL printed by this process.
+Check services with & .\start.ps1 run tools/creator.py capabilities. Services are for desktop preview only.
 When asked for a BIN, use & .\start.ps1 bin ideas/my-play.c or & .\start.ps1 bin examples/original/stopwatch.c.
 For a play.c error, use the first reported line to fix a copy and retest. Keep compiler checks enabled.
 The BIN is a local app for M1 V1.1 only. Do not flash it. Resume existing work and keep it local.
@@ -231,6 +232,102 @@ The BIN is a local app for M1 V1.1 only. Do not flash it. Resume existing work a
 if (!(Test-Path -LiteralPath $tempPath -PathType Container)) { throw 'Run .\start.ps1 setup first.' }
 Assert-WorkshopOwner $cache
 Assert-WorkshopPath (Join-Path $cache '09967576cc91\python\python.exe')
+function Initialize-WorkshopPython {
+    # The pinned v0.2.0 kit has python.exe at its root. ESP-IDF also runs Scripts\python.exe.
+    $kit = Join-Path $cache '09967576cc91'
+    Assert-WorkshopPath $kit
+    if ($action -eq 'setup' -and ![IO.Directory]::Exists($kit)) {
+        $src = Join-Path $workshop 'sdk\lite\payload\python-windows-x64.tar.gz'
+        Assert-WorkshopPath $src
+        $hash = '71ffdf290e0483f0881e02518ecb9cedb449807856ae7dc76aa630e5acd00919'
+        if ((Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -ne $hash) { throw "SHA256 mismatch $src" }
+        $stage = Join-Path $cache ('.python-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $stage | Out-Null
+        try {
+            & "$env:SystemRoot\System32\tar.exe" -xzf $src -C $stage
+            if ($LASTEXITCODE -ne 0 -or ![IO.File]::Exists((Join-Path $stage 'python\python.exe'))) {
+                throw 'Python extraction failed.'
+            }
+            [IO.Directory]::Move($stage, $kit)
+        } finally {
+            if ([IO.Directory]::Exists($stage)) {
+                Assert-WorkshopPath $stage
+                [IO.Directory]::Delete($stage, $true)
+            }
+        }
+    }
+    $python = Join-Path $kit 'python'
+    $scripts = Join-Path $python 'Scripts'
+    Assert-WorkshopPath $scripts
+    $files = [ordered]@{
+        'python.exe' = 'fee5ed8687d7e24ac045d833ecd1963396357988bc1d741212b8f372d0cf327a'
+        'python3.dll' = 'b2af2cf5362ea3a0914d5ed6b9555afbade586a7eabe2368dff92a64b039085a'
+        'python311.dll' = '79434e33ee4a548f5d5201478407531220f99b84132c9c760abb0ae60741450a'
+        'vcruntime140.dll' = 'd5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066'
+        'vcruntime140_1.dll' = '1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f'
+    }
+    foreach ($name in $files.Keys) {
+        $original = Join-Path $python $name
+        $target = Join-Path $scripts $name
+        Assert-WorkshopPath $original
+        Assert-WorkshopPath $target
+        if (![IO.File]::Exists($original) -or (Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash -ne $files[$name]) {
+            throw "Missing or changed Workshop Python file $original. Check the base installation."
+        }
+        if (![IO.File]::Exists($target) -and $action -eq 'setup') {
+            [IO.Directory]::CreateDirectory($scripts) | Out-Null
+            [IO.File]::Copy($original, $target, $false)
+        }
+        if (![IO.File]::Exists($target)) { throw "Missing $target. Run setup with this launcher." }
+        if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $files[$name]) {
+            throw "Changed IDF Python file $target. Nothing was overwritten."
+        }
+    }
+}
+
+function Initialize-WorkshopPreview {
+    $name = 'AICookie-Preview-v0.5.0-release.zip'
+    $digest = '867d4a09d7f60ddc12f0d189c106210f3fa8958376bbc9d6b6823a64919f695f'
+    $bundle = Join-Path $activity $name
+    Assert-WorkshopPath $bundle
+    if (!(Test-Path -LiteralPath $bundle)) {
+        if ($action -ne 'setup') { throw 'Missing v0.5.0 preview ZIP. Run setup with this launcher.' }
+        $part = Join-Path $tempPath ([guid]::NewGuid().ToString('N') + '.part')
+        try {
+            Receive-WorkshopZip $part $name "https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.5.0/$name"
+            Assert-WorkshopPath $part
+            if ((Get-FileHash -LiteralPath $part -Algorithm SHA256).Hash -ne $digest) { throw "SHA256 mismatch $name" }
+            [IO.File]::Move($part, $bundle)
+        } finally {
+            if ([IO.File]::Exists($part)) { [IO.File]::Delete($part) }
+        }
+    }
+    $stream = [IO.File]::OpenRead($bundle)
+    try {
+        if ((Get-FileHash -InputStream $stream -Algorithm SHA256).Hash -ne $digest) {
+            throw "SHA256 mismatch $name. Keep the file and check with the host."
+        }
+        $runtime = Join-Path $cache '09967576cc91\python\python.exe'
+        if ($action -in 'run','bin') {
+            & $runtime -I -B -X utf8 $bundle $workshop $action $forward[1]
+        } else {
+            & $runtime -I -B -X utf8 $bundle $workshop $action
+        }
+        if ($LASTEXITCODE -ne 0) { throw "Preview v0.5.0 check failed ($LASTEXITCODE)." }
+        if ($action -in 'setup','doctor') { Write-Host 'Workshop Preview v0.5.0 PASS' }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
+Initialize-WorkshopPython
+Initialize-WorkshopPreview
+if ($action -eq 'run') {
+    $relative = $forward[1].Replace('\','/') -replace '^\./',''
+    if ($relative -in 'tools/creator.py','workbuddy.py','tools/m1_play/check_services.py') {
+        $forward[1] = "preview-v0.5.0-release/$relative"
+    }
+}
 if ($action -eq 'bin') {
     $source = [string]$forward[1]
     if ([IO.Path]::IsPathRooted($source) -or $source -cnotmatch '\.c\z' -or
@@ -252,6 +349,7 @@ if ($action -eq 'bin') {
     $forward = @('run', 'm1-v0.4.0/tools/workshop_bin.py', $source)
 }
 $sessionPaths = @{
+    AICOOKIE_ENTRY = [IO.Path]::GetFileNameWithoutExtension($PSCommandPath)
     AICOOKIE_WORKSHOP_HOME = $cache
     M1_OUTPUT = $builds
     XDG_CACHE_HOME = $cachePath

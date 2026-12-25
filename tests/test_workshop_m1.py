@@ -21,7 +21,7 @@ class WorkshopM1Tests(unittest.TestCase):
 
     def test_release_pins_and_file_list(self):
         module = package(self.stage)
-        revision = (ROOT / "iterations/VERSION").read_text().strip()
+        revision = (ROOT / "iterations/M1_VERSION").read_text().strip()
         self.assertEqual(module.name, f"AICookie-M1-v{revision}.zip")
         with zipfile.ZipFile(module) as archive:
             manifest = json.loads(archive.read("module.json"))

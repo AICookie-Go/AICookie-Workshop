@@ -181,5 +181,42 @@ class HostServicesTest(unittest.TestCase):
                     workbuddy.open_server(busy)
 
 
+class WindowsPortTests(unittest.TestCase):
+    def test_exclusive_before_bind(self):
+        import socket
+        import workbuddy
+        from unittest.mock import Mock
+        events = []
+        server = object.__new__(workbuddy.PreviewServer)
+        server.socket = Mock()
+        server.socket.setsockopt.side_effect = lambda *args: events.append(args)
+        with patch.object(workbuddy, "WINDOWS", True), \
+                patch.object(socket, "SO_EXCLUSIVEADDRUSE", -5, create=True), \
+                patch.object(workbuddy.HTTPServer, "server_bind", side_effect=lambda: events.append("bind")):
+            server.server_bind()
+        self.assertEqual(events, [(socket.SOL_SOCKET, -5, 1), "bind"])
+        self.assertEqual(workbuddy.PreviewServer.allow_reuse_address, not workbuddy.WINDOWS)
+        self.assertFalse(workbuddy.PreviewServer.allow_reuse_port)
+
+    def test_default_windows_busy_codes_only(self):
+        import workbuddy
+        for code in (10048, 10013, 10049):
+            error = OSError("bind")
+            error.winerror = code
+            with patch.object(workbuddy, "WINDOWS", True), \
+                    patch.object(workbuddy, "PreviewServer", side_effect=[error, "ok"]) as server:
+                if code == 10049:
+                    with self.assertRaises(OSError):
+                        workbuddy.open_server(None)
+                else:
+                    self.assertEqual(workbuddy.open_server(None), "ok")
+                    server.assert_called_with(("127.0.0.1", 0), workbuddy.Preview)
+            with patch.object(workbuddy, "WINDOWS", True), \
+                    patch.object(workbuddy, "PreviewServer", side_effect=error) as server:
+                with self.assertRaises(OSError):
+                    workbuddy.open_server(56997)
+                self.assertEqual(server.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

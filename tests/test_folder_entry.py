@@ -48,3 +48,48 @@ class FolderEntryTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertEqual(author.read_bytes(), b"keep")
             self.assertFalse((work / ".aicookie").exists())
+
+    @unittest.skipUnless(platform.system() == "Darwin" and platform.machine() == "arm64", "Apple Silicon")
+    def test_preview_download_and_corrupt_cache(self):
+        from tools.lite.package_preview import assemble
+        with tempfile.TemporaryDirectory(dir="/tmp") as d:
+            work = Path(d)
+            assets = work / "assets"
+            assemble(assets)
+            bundle = next(assets.glob("AICookie-Preview-*.zip"))
+            entry = (ROOT / "start.sh").read_text()
+            # Replace only the network and base kit for this isolated download test.
+            fetch = entry[entry.index("fetch() {"):entry.index('if [ ! -e "$app" ]; then')]
+            install = entry[entry.index("preview_sha="):entry.index('if [ "$action" = setup ]; then\n    /bin/bash')]
+            script = (entry[:entry.index('if [ "$#" -gt')] +
+                      entry[entry.index("verify() {"):entry.index("check_source() {")] +
+                      fetch.replace("/usr/bin/curl", "fake_curl") + """
+fake_curl() {
+    while [ "$1" != -o ]; do shift; done
+    echo "$3" >> requests
+    cp "$root/assets/$archive" "$2"
+}
+""" + install)
+            (work / "start.sh").write_text(script)
+
+            def run(action, passed):
+                result = subprocess.run(["bash", "start.sh", action], cwd=work, capture_output=True, timeout=8)
+                self.assertEqual(result.returncode == 0, passed, result.stderr)
+
+            run("doctor", False)
+            self.assertFalse((work / "requests").exists())
+            good = bundle.read_bytes()
+            bundle.write_bytes(b"truncated")
+            run("setup", False)
+            cached = work / bundle.name
+            self.assertFalse(cached.exists())
+            bundle.write_bytes(good)
+            run("setup", True)
+            run("setup", True)
+            run("doctor", True)
+            self.assertEqual(cached.read_bytes(), good)
+            cached.write_bytes(b"corrupt")
+            run("setup", False)
+            self.assertEqual(cached.read_bytes(), b"corrupt")
+            url = "https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.5.0/" + bundle.name
+            self.assertEqual((work / "requests").read_text().splitlines(), [url, url])

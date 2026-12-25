@@ -2,12 +2,13 @@
 
 [当前接力](README.md#当前接力) · [工作坊版本档案](README.md#版本档案) · [应用构建](v0.4.0.md) · [发布步骤](README.md#维护者怎样发布下一版)
 
-**入口、活动包和 M1 构建包分别记版本。** Workshop v0.4.0 继续用 Workshop v0.2.0 活动包准备电脑。只有执行 `bin` 时才需要 M1 构建包。Mac 和 Windows 共用这份构建包，各自使用本平台的编译环境。
+**入口、活动包和 M1 构建包分别记版本。** Workshop v0.5.0 继续用 Workshop v0.2.0 活动包准备电脑。只有执行 `bin` 时才需要 M1 构建包。Mac 和 Windows 共用这份构建包，各自使用本平台的编译环境。
 
 ## 版本组合记录
 
 | 工作坊入口 | 基础活动包 | M1 构建包 | 来源与范围 |
 | --- | --- | --- | --- |
+| [v0.5.0](v0.5.0.md) | Workshop v0.2.0 | [M1 v0.4.0](M1_VERSION) | 试玩模块 v0.5.0，默认随 setup 获取 |
 | [v0.4.0](v0.4.0.md) | [Workshop v0.2.0](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0)，按操作系统选择 | [Workshop v0.4.0 附件](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)中的 `AICookie-M1-v0.4.0.zip` | 移入 [Demoday 5cd4a17](https://github.com/AICookie-Go/AICookie-Demoday/commit/5cd4a17c2e5a4c6274dc80bd20c0c6a723e832f7) 的单文件 M1 V1.1 联调模块 |
 | [v0.3.0](v0.3.0.md) | Workshop v0.2.0 | 无 | 从空白文件夹准备环境与试玩 |
 | [v0.2.0](v0.2.0.md) | Workshop v0.2.0 | 无 | 工作坊按平台分发的首版活动包 |
@@ -51,6 +52,6 @@
 
 ## 电脑试玩扩展
 
-[PREVIEW_VERSION](PREVIEW_VERSION) 独立记录候选 0.5.0。源码来自 Demoday 4f88c27，适配 Workshop 入口 v0.4.0、活动包 v0.2.0。按[使用说明](../WORKSHOP-PREVIEW.md)在旧活动根目录增放扩展。只要不调用扩展入口，原入口不加载此模块。服务作品不能使用现有 M1 模块。
+[PREVIEW_VERSION](PREVIEW_VERSION) 记录试玩模块版本。基于 Demoday 4f88c27，适配工作坊启动脚本。见[使用说明](../WORKSHOP-PREVIEW.md)。设备服务尚未开放。
 
-维护者在源码根目录执行 `python3 -B tools/lite/package_preview.py --output <新空目录>`，选用生成的 Workshop-Preview 外层 ZIP。脚本按清单生成内部 ZIP，将其 SHA-256 固定到两份扩展启动脚本。原启动脚本、活动 ZIP 与 M1 包保持原样。修改内容后换新版号，保留先前版本及用户目录。
+运行 `python3 -B tools/lite/package_preview.py --output <新空目录>`。按清单打包，内部 ZIP 按原始字节存储。若内容变化，审查版本号与目录，复核新摘要后同步两个启动脚本和 START.md，再在新目录复包。发布时仅需内层 `AICookie-Preview-v0.5.0-release.zip` 与摘要。外层 offline ZIP 供现场拷贝，基础包与 M1 仍独立提供。既有版本不覆盖。

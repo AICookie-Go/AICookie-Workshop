@@ -4,7 +4,7 @@
 
 已有作品源码，想得到 Launcher 可用的独立应用候选时，从这里开始。只预览现成镜像请直接看[已有 BIN](simulator-testing.md#预览已有-bin)。仅做电脑试玩请回到[作品验证](../behavior-tests.md)。
 
-**首次出包、换机或缺工具**　先看[固件环境准备](environment-setup.md#先检查现有环境)。已用过 v0.3.0 的作者请按[升级说明](environment-setup.md#旧版工程如何升级)另存新版入口，命令中的脚本名换成 `start-m1.sh` 或 `start-m1.ps1`。沿用 v0.2.0 活动包和已有作品。
+**首次出包、换机或缺工具**　先看[固件环境准备](environment-setup.md#先检查现有环境)。已用过 v0.3.0 或 v0.4.0 的作者请按[升级说明](environment-setup.md#旧版工程如何升级)另存新版入口，命令中的脚本名换成 `start-050.sh` 或 `start-050.ps1`。沿用 v0.2.0 活动包和已有作品。
 
 ## 生成独立应用
 

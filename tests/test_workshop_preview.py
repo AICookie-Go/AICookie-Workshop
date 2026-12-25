@@ -37,7 +37,7 @@ class WorkshopPreview(unittest.TestCase):
         with zipfile.ZipFile(self.kit) as z:
             digest = hashlib.sha256(z.read(self.bundle.name)).hexdigest()
             for ext in ("sh", "ps1"):
-                script = z.read("start-preview." + ext).decode()
+                script = z.read("start." + ext).decode()
                 self.assertIn(digest, script)
                 self.assertIn(self.bundle.name, script)
             self.assertFalse(any(name.startswith(("ideas/", ".aicookie/", "builds/")) for name in z.namelist()))
@@ -64,3 +64,15 @@ class WorkshopPreview(unittest.TestCase):
         data.write_bytes(b"local edits")
         self.call(self.bundle, self.app, "run", "tools/creator.py", ok=False)
         self.assertEqual(data.read_bytes(), b"local edits")
+
+    def test_upgrade_preserves_old_candidate_and_doctor_does_not_install(self):
+        old = self.app / "preview-v0.5.0"
+        old.mkdir()
+        (old / "custom").write_bytes(b"keep")
+        self.call(self.bundle, self.app, "doctor", ok=False)
+        dest = self.app / "preview-v0.5.0-release"
+        self.assertFalse(dest.exists())
+        self.call(self.bundle, self.app, "setup")
+        self.call(self.bundle, self.app, "doctor")
+        self.assertTrue((dest / "workbuddy.py").is_file())
+        self.assertEqual((old / "custom").read_bytes(), b"keep")

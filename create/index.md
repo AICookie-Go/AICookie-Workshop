@@ -27,7 +27,7 @@
 
 ## 要求生成 BIN 时
 
-仅当作者要求生成 M1 V1.1 应用时执行。v0.3.0 用户先按 [START.md](../START.md#已有-v030-活动文件夹) 另存新版入口，用 `start-m1.sh` 或 `start-m1.ps1` 替换下文脚本名，保留旧作。确认原活动目录内的源码，在最外层运行 `bash start.sh bin ideas/foo.c` 或 Windows PowerShell 的 `& .\start.ps1 bin ideas/foo.c`。把 `ideas/foo.c` 换成实际文件，也可用 `examples/original/stopwatch.c`。无需另找仓库或复制驱动。
+仅当作者要求生成 M1 V1.1 应用时执行。v0.3.0 或 v0.4.0 用户先按 [START.md](../START.md#已有-v030-活动文件夹) 另存新版入口，用 `start-050.sh` 或 `start-050.ps1` 替换下文脚本名，保留旧作。确认原活动目录内的源码，在最外层运行 `bash start.sh bin ideas/foo.c` 或 Windows PowerShell 的 `& .\start.ps1 bin ideas/foo.c`。把 `ideas/foo.c` 换成实际文件，也可用 `examples/original/stopwatch.c`。无需另找仓库或复制驱动。
 
 首次出包优先使用同层 `AICookie-M1-v0.4.0.zip`，否则从工作坊 v0.4.0 Release 获取。校验安装后可离线复用。按[构建技能](../skills/play-build/SKILL.md)核对 `builds/` 下本次独立目录内的应用 BIN 和 `build-report.json`，报告实际路径。出包不上传、不刷机。Windows 原生与真机效果另验。
 

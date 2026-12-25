@@ -1,6 +1,7 @@
 """Workshop preview with opt-in host services. Only run reviewed, trusted native code."""
 import argparse
 import os
+import socket
 import uuid
 from collections import OrderedDict
 import shutil
@@ -126,13 +127,29 @@ def stop(proc):
 DEFAULT_PORT = 56997
 
 
+WINDOWS = sys.platform == "win32"
+
+
+class PreviewServer(HTTPServer):
+    # Windows SO_REUSEADDR permits multiple listeners on the same live port.
+    allow_reuse_address = not WINDOWS
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if WINDOWS:
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def open_server(port):
     try:
-        return HTTPServer(("127.0.0.1", DEFAULT_PORT if port is None else port), Preview)
+        return PreviewServer(("127.0.0.1", DEFAULT_PORT if port is None else port), Preview)
     except OSError as exc:
-        if port is not None or exc.errno != errno.EADDRINUSE:
+        busy = exc.errno == errno.EADDRINUSE or (
+            WINDOWS and getattr(exc, "winerror", None) in (10048, 10013))
+        if port is not None or not busy:
             raise
-        return HTTPServer(("127.0.0.1", 0), Preview)
+        return PreviewServer(("127.0.0.1", 0), Preview)
 
 
 def main():

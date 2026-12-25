@@ -11,15 +11,15 @@
 
 `setup` 先找启动脚本旁边[对应平台的完整 ZIP](../../offline.md)。若未预放同名文件，脚本会匿名下载 [v0.2.0 活动包](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0)。SHA-256 通过后，解压到 `AICookie-Workshop/`，工具环境放在同一层的 `.aicookie/`。不必手动解压或安装完整 ESP-IDF。
 
-分别核对最小 ESP32-S3 程序编译和本机 C11 试玩检查。两项通过后再问创意。个人作品保存在 `AICookie-Workshop/ideas/`。续改在原活动目录使用 `bash start.sh run tools/creator.py list` 或 `& .\start.ps1 run tools/creator.py list` 查看已有作品，不重复安装。仅本机 C 编译器未通过时见[电脑试玩环境](host-setup.md)。
+分别核对最小 ESP32-S3 程序编译、本机 C11 检查和试玩扩展 v0.5.0 校验。三项通过后再问创意。个人作品保存在 `AICookie-Workshop/ideas/`。续改在原活动目录使用 `bash start.sh run tools/creator.py list` 或 `& .\start.ps1 run tools/creator.py list` 查看已有作品，不重复安装。仅本机 C 编译器未通过时见[电脑试玩环境](host-setup.md)。
 
 若已有独立解压的 v0.2.0 原工程，可在原工程根目录沿用 `bash tools/workshop.sh setup` 或 `& .\tools\workshop.ps1 setup`，检查时把 `setup` 换成 `doctor`。不向旧工程写入新启动脚本。
 
-缺件或校验失败时保留原作和已有环境，核对同版本、同平台的完整包。不要跳过校验或改用其他板型。验证用的小程序不能安装到 M1。准备生成 M1 V1.1 应用时，v0.4.0 入口会按需取用[板级 SDK](../../../sdk/m1/README.md)。
+缺件或校验失败时保留原作和已有环境，核对同版本、同平台的完整包。不要跳过校验或改用其他板型。验证用的小程序不能安装到 M1。准备生成 M1 V1.1 应用时，v0.5.0 入口会按需取用[板级 SDK](../../../sdk/m1/README.md)。
 
 ## 旧版工程如何升级
 
-- **已有 v0.3.0 入口**　保留原活动目录、`AICookie-Workshop/ideas/`、已有的 v0.2.0 活动包和 `.aicookie/`，按 [START.md](../../../START.md#已有-v030-活动文件夹) 另存并校验新版入口，保留旧脚本。Mac 先运行 `bash start-m1.sh doctor`，Windows 先运行 `& .\start-m1.ps1 doctor`。下文及构建页命令均改用对应的带 `-m1` 的脚本名。无需另装一套环境。
+- **已有 v0.3.0 或 v0.4.0 入口**　保留原活动目录、`AICookie-Workshop/ideas/`、已有的 v0.2.0 活动包和 `.aicookie/`，按 [START.md](../../../START.md#已有-v030-活动文件夹) 另存并校验新版入口，保留旧脚本。Mac 先运行 `bash start-050.sh setup`，Windows 先运行 `& .\start-050.ps1 setup`。下文及构建页命令均改用对应的带 `-050` 的脚本名。无需另装一套环境。
 - **只有单独解压的 v0.2.0 工程**　保留原工程，在旁边新建空白活动目录，按 [START.md](../../../START.md) 完成准备。把备份的作品、相关资源和测试复制到新工程对应位置，遇到同名文件先比对，保留两个版本。不要复制整套旧工具或覆盖新工程。
 - **维护者使用旧版完整源码**　另存原工程和未提交的修改，在新版完整源码中迁移作品并复查 `sdk/m1/kit.json` 与工具版本。不要混用 V1.0 驱动与 V1.1 套件。
 
