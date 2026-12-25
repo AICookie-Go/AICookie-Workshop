@@ -1,7 +1,13 @@
 """Workshop preview with opt-in host services. Only run reviewed, trusted native code."""
 import argparse
+import hashlib
+import html
+import json
 import os
+import queue
 import socket
+import threading
+import time
 import uuid
 from collections import OrderedDict
 import shutil
@@ -25,17 +31,90 @@ FILES = {"/": ("index.html", "text/html; charset=utf-8"),
          "/m1-front.png": ("m1-front.png", "image/png")}
 
 
-def read_frame(stream):
+FRAME_TIMEOUT = 3.0
+
+
+def _drain_stream(stream, lines, stop_event):
+    try:
+        while not stop_event.is_set():
+            line = stream.readline(1024)
+            while not stop_event.is_set():
+                try:
+                    lines.put(line, timeout=0.1)
+                    break
+                except queue.Full:
+                    continue
+            if not line:
+                break
+    except (OSError, ValueError):
+        try:
+            lines.put_nowait(b"")
+        except queue.Full:
+            pass
+
+
+class FrameReader:
+    """Read lines from a child stdout pipe without blocking the HTTP server."""
+
+    def __init__(self, stream):
+        self._lines = queue.Queue(maxsize=8192)
+        self._stop = threading.Event()
+        self._thread = threading.Thread(
+            target=_drain_stream, args=(stream, self._lines, self._stop), daemon=True
+        )
+        self._thread.start()
+
+    def readline(self, deadline):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("frame timeout")
+        try:
+            return self._lines.get(timeout=remaining)
+        except queue.Empty as exc:
+            raise TimeoutError("frame timeout") from exc
+
+    def close(self, timeout=1.0):
+        self._stop.set()
+        self._thread.join(timeout=timeout)
+
+
+def read_frame(stream, timeout=None):
     """Read exactly one frame, including when the native driver emits CRLF."""
-    output = bytearray()
-    while len(output) < 4 * 1024 * 1024:
-        line = stream.readline(1024)
-        if not line:
-            break
-        if line in (b".\n", b".\r\n"):
-            return output.replace(b"\r\n", b"\n")
-        output.extend(line)
-    return None
+    reader = None
+    owns_reader = False
+    if timeout is None:
+        next_line = lambda: stream.readline(1024)
+    elif isinstance(stream, FrameReader):
+        reader = stream
+        deadline = time.monotonic() + timeout
+        next_line = lambda: reader.readline(deadline)
+    else:
+        reader = FrameReader(stream)
+        owns_reader = True
+        deadline = time.monotonic() + timeout
+        next_line = lambda: reader.readline(deadline)
+    try:
+        output = bytearray()
+        while len(output) < 4 * 1024 * 1024:
+            line = next_line()
+            if not line:
+                break
+            if line in (b".\n", b".\r\n"):
+                return output.replace(b"\r\n", b"\n")
+            output.extend(line)
+        return None
+    finally:
+        if owns_reader and reader is not None:
+            reader.close(timeout=0.1)
+
+
+def work_relpath(source):
+    resolved = source.resolve()
+    repo_root = ROOT.parents[1]
+    try:
+        return resolved.relative_to(repo_root).as_posix()
+    except ValueError:
+        return resolved.name
 
 
 class Preview(BaseHTTPRequestHandler):
@@ -54,12 +133,43 @@ class Preview(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/instance":
             return self.reply(self.server.instance.encode())
+        if self.path == "/meta":
+            payload = {
+                "instance": self.server.instance,
+                "work": self.server.work_name,
+                "sha": self.server.work_sha,
+                "rel": self.server.work_rel,
+                "services": bool(self.server.services),
+            }
+            return self.reply(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                              "application/json; charset=utf-8")
         if self.path not in FILES:
             return self.send_error(404)
         name, mime = FILES[self.path]
         data = (HOST / name).read_bytes()
-        if name == "index.html" and self.server.services:
-            data = data.replace(b'<main data-runtime="browser">', b'<main data-runtime="browser" data-services>')
+        if name == "index.html":
+            work = html.escape(self.server.work_name, quote=True)
+            sha = html.escape(self.server.work_sha, quote=True)
+            rel = html.escape(self.server.work_rel, quote=True)
+            attrs = f'data-work="{work}" data-sha="{sha}" data-rel="{rel}"'
+            if self.server.services:
+                attrs += " data-services"
+            data = data.replace(
+                b'<main data-runtime="browser">',
+                f'<main data-runtime="browser" {attrs}>'.encode("utf-8"),
+            )
+            data = data.replace(
+                "<title>AI Cookie 模拟器</title>".encode("utf-8"),
+                f"<title>{work} · {sha} · AI Cookie 模拟器</title>".encode("utf-8"),
+            )
+            data = data.replace(
+                b"<h1>AI Cookie</h1>",
+                f'<h1 title="{work} · {sha}">{work} <span class="sha">· {sha}</span></h1>'.encode("utf-8"),
+            )
+            data = data.replace(
+                '<span id="status" role="status">连接中</span>'.encode("utf-8"),
+                f'<span id="status" role="status">{work} · {sha} · 连接中</span>'.encode("utf-8"),
+            )
         self.reply(data, mime)
 
     def do_POST(self):
@@ -86,42 +196,56 @@ class Preview(BaseHTTPRequestHandler):
         services = self.server.services
         if reset:
             if key in games:
-                stop(games.pop(key))
+                stop(*games.pop(key))
             if len(games) >= 4:
-                old, proc = games.popitem(last=False)
-                stop(proc)
+                old, entry = games.popitem(last=False)
+                stop(*entry)
                 if services:
                     services.drop(old)
-            games[key] = subprocess.Popen([str(self.server.exe)], cwd=self.server.exe.parent,
-                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            proc = subprocess.Popen([str(self.server.exe)], cwd=self.server.exe.parent,
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            games[key] = (proc, FrameReader(proc.stdout))
         if key not in games:
             return self.send_error(410)
         games.move_to_end(key)
-        proc = games[key]
+        proc, reader = games[key]
         if proc.poll() is not None:
             return self.send_error(500)
+        timed_out = False
         try:
             if services:
                 proc.stdin.write(services.before(key, reset))
             proc.stdin.write(f"{ms} {held} {pressed} {reset}\n".encode())
             proc.stdin.flush()
-            output = read_frame(proc.stdout)
+            output = read_frame(reader, timeout=FRAME_TIMEOUT)
+        except TimeoutError:
+            timed_out = True
+            output = None
         except OSError:
             output = None
         if output is not None:
             return self.reply(services.after(key, output) if services else output)
-        stop(games.pop(key))
+        stop(*games.pop(key))
         if services:
             services.drop(key)
+        if timed_out:
+            return self.send_error(504, "frame timeout")
         self.send_error(500)
 
 
-def stop(proc):
+def stop(proc, reader=None):
     if proc.poll() is None:
         proc.kill()
     proc.wait()
-    proc.stdin.close()
-    proc.stdout.close()
+    if reader is not None:
+        reader.close(timeout=1.0)
+    for stream in (proc.stdin, proc.stdout):
+        if stream is None:
+            continue
+        try:
+            stream.close()
+        except (OSError, ValueError):
+            pass
 
 
 DEFAULT_PORT = 56997
@@ -172,10 +296,14 @@ def main():
         except (OSError, OverflowError):
             parser.error("端口不可用，请核对原预览进程，或用 --port 0 选择空闲端口")
         with server:
+            source_bytes = args.source.read_bytes()
             server.instance = uuid.uuid4().hex
+            server.work_name = args.source.name
+            server.work_sha = hashlib.sha256(source_bytes).hexdigest()[:8]
+            server.work_rel = work_relpath(args.source)
             server.games = OrderedDict()
             server.services = None
-            if uses_services(args.source.read_bytes()):
+            if uses_services(source_bytes):
                 from tools.m1_play.host.services import PlayServices
                 server.services = PlayServices(args.source)
             server.exe = exe
@@ -190,8 +318,8 @@ def main():
             finally:
                 if server.services:
                     server.services.close()
-                for game in server.games.values():
-                    stop(game)
+                for entry in server.games.values():
+                    stop(*entry)
 
 
 if __name__ == "__main__":

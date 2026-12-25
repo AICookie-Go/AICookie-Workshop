@@ -11,8 +11,9 @@ body{margin:0;padding:16px 18px 24px}
 main{max-width:620px;margin:auto}
 header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{padding:0 2px 12px}
-h1{font-size:20px;letter-spacing:-.035em;margin:0}
-nav{position:relative}
+h1{font-size:20px;letter-spacing:-.035em;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1 .sha{font:500 .76em/1 ui-monospace,monospace;color:#63685f;letter-spacing:0}
+nav{position:relative;flex-shrink:0}
 button,a,summary{font:inherit;color:inherit}
 button,summary{cursor:pointer}
 .tool{display:grid;place-items:center;width:36px;height:36px;border:1px solid #dad9d2;border-radius:11px;background:#fffefa;text-decoration:none}
@@ -35,9 +36,11 @@ main[data-runtime] .native-only{display:none!important}
 main[data-runtime="arcade"] .firmware-only{display:none!important}
 #waiting{position:absolute;inset:0;display:grid;place-items:center;color:#c5c8c1;font-size:13px}
 #device-push{background:#386547;color:#fff;border:0;border-radius:9px;padding:8px 12px;white-space:nowrap}
-#device-dialog{border:1px solid #dad9d2;border-radius:14px;padding:17px;max-width:min(90vw,420px)}
+#device-dialog{border:1px solid #dad9d2;border-radius:14px;padding:17px;max-width:min(92vw,450px)}
 #device-dialog::backdrop{background:#20251e70}#device-dialog h2{font-size:18px;margin-top:0}
 #device-dialog a{display:block;margin:10px 0}#benchmark-output{white-space:pre-wrap;font-size:12px}
+#device-dialog code{display:block;margin:6px 0;padding:6px 8px;border:1px solid #dcdad1;border-radius:6px;background:#f4f2eb;font:12px/1.4 ui-monospace,monospace;word-break:break-all}
+#device-dialog p{margin:8px 0;font-size:13px;color:#4a4f47}
 .hit{position:absolute;padding:0;border:0;background:transparent;border-radius:50%;touch-action:none;user-select:none}
 .hit:hover,.hit.held{background:#ffb05a33}
 .hit:focus-visible,.tool:focus-visible{outline:2px solid #427848;outline-offset:2px}
@@ -62,7 +65,7 @@ footer{padding:0 16px 12px;color:#63685f;font-size:12px;justify-content:flex-sta
 .tools[open]{width:100%;padding:12px;border:1px solid #dad9d2;border-radius:12px;background:#fffefa}
 .tools p{margin:6px 0}
 .plain{border:1px solid #dad9d2;border-radius:8px;background:#fffefa;padding:5px 9px}
-@media(max-width:420px){body{padding:12px 10px 18px}h1{font-size:17px}.tool{width:32px;height:32px}}
+@media(max-width:420px){body{padding:12px 10px 18px}h1{font-size:16px}h1 .sha{display:none}.tool{width:32px;height:32px}#device-push{font-size:12px;padding:7px 9px}}
 </style>
 <main data-runtime="browser">
 <header>
@@ -75,7 +78,7 @@ footer{padding:0 16px 12px;color:#63685f;font-size:12px;justify-content:flex-sta
 <p><kbd>↑ ↓ ← →</kbd> 方向 · <kbd>A / F1</kbd> 确认 · <kbd>B / F2</kbd> 返回</p>
 <p>X / Y 对应 MENU / HOME，具体功能由玩法定义。</p>
 </div></details>
-<button class="browser-only" id="device-push" type="button">推送到设备</button>
+<button class="browser-only" id="device-push" type="button">出包说明（M1）</button>
 </nav>
 </header>
 <section class="stage" aria-label="可操作的设备">
@@ -95,7 +98,7 @@ footer{padding:0 16px 12px;color:#63685f;font-size:12px;justify-content:flex-sta
 <details class="tools"><summary>创作工具</summary>
 <p>本地源码试玩 · 点击机身按键或使用键盘。同端口重启后自动刷新。</p>
 </details>
-<dialog id="device-dialog"><h2>推送到设备</h2><p>当前为电脑源码预览。请在 WorkBuddy 中说“为当前玩法构建 M1 固件并预览”。检查固件预览和设备后，再单独确认烧录。</p><form method="dialog"><button class="plain">知道了</button></form></dialog>
+<dialog id="device-dialog"><h2>出包说明（M1）</h2><div id="device-dialog-body"><p>当前为电脑源码试玩。在活动根目录运行对应命令生成 M1 V1.1 应用候选（不会自动刷机）。</p></div><form method="dialog"><button class="plain">知道了</button></form></dialog>
 </main>
 <script type="module" src="/preview.js"></script>
 </html>

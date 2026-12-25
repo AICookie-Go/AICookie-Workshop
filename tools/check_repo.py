@@ -3,8 +3,9 @@
 
 用法：
     python3 tools/check_repo.py links   # 检查 Markdown 内部相对链接是否存在
+    python3 tools/check_repo.py shell   # 检查 Shell 脚本是否出现紧邻非 ASCII 字符的未加花括号变量
     python3 tools/check_repo.py tree    # 打印仓库结构摘要
-退出码：0 = 通过；1 = 有失效链接。
+退出码：0 = 通过；1 = 有失效链接或风险写法。
 """
 import os
 import re
@@ -18,6 +19,7 @@ LINK_RE = re.compile(r'!?\[[^\]]*\]\(([^)]+)\)')
 HTML_LINK_RE = re.compile(r'<(?:a|img)\s[^>]*?(?:href|src)="([^"]+)"', re.I)
 HEADING_RE = re.compile(r'^#{1,6}[ \t]+(.+?)$', re.M)
 CODE_PATH_RE = re.compile(r'`((?:tools|main|templates|docs|skills|examples|create)/[^ `<>{}*]+\.(?:sh|py|c|h|md|json|yml))`')
+SHELL_UNBRACED_RE = re.compile(r'\$([A-Za-z_][A-Za-z0-9_]*)([^\x00-\x7f])')
 SKIP_DIRS = {'.git', 'build', 'managed_components', 'node_modules', '__pycache__', 'ideas', '.venv', 'private', '.run', 'dist'}
 
 
@@ -71,6 +73,26 @@ def check_links():
     return 1 if bad else 0
 
 
+def check_shell():
+    bad = 0
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith('build-'))
+        for f in sorted(files):
+            if not f.endswith('.sh'):
+                continue
+            path = os.path.join(base, f)
+            rel = os.path.relpath(path, ROOT)
+            for lineno, line in enumerate(open(path, encoding='utf-8'), 1):
+                if line.lstrip().startswith('#'):
+                    continue
+                for var, ch in SHELL_UNBRACED_RE.findall(line):
+                    print(f'  [Shell 风险] {rel}:{lineno}: ${var}{ch} 应改为 ${{{var}}}{ch}（兼容 macOS Bash 3.2）')
+                    bad += 1
+    if bad == 0:
+        print('  所有 Shell 脚本变量边界安全')
+    return 1 if bad else 0
+
+
 def print_tree():
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith('build-'))
@@ -86,6 +108,8 @@ if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'links'
     if cmd == 'links':
         sys.exit(check_links())
+    elif cmd == 'shell':
+        sys.exit(check_shell())
     elif cmd == 'tree':
         sys.exit(print_tree())
     else:

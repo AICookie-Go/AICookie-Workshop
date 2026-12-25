@@ -217,6 +217,22 @@ class WindowsPortTests(unittest.TestCase):
                     workbuddy.open_server(56997)
                 self.assertEqual(server.call_count, 1)
 
+    def test_flow_free_port_uses_exclusive_addruse_on_windows(self):
+        import socket
+        from unittest.mock import Mock
+        sys.path.insert(0, str(ROOT / "tools/m1_play"))
+        import flow
+        mock_sock = Mock()
+        mock_sock.__enter__ = Mock(return_value=mock_sock)
+        mock_sock.__exit__ = Mock(return_value=False)
+        mock_sock.getsockname.return_value = ("127.0.0.1", 56997)
+        with patch.object(flow, "WINDOWS", True), \
+                patch.object(socket, "SO_EXCLUSIVEADDRUSE", -5, create=True), \
+                patch.object(flow.socket, "socket", return_value=mock_sock):
+            self.assertEqual(flow.free_port(56997), 56997)
+        mock_sock.setsockopt.assert_called_once_with(socket.SOL_SOCKET, -5, 1)
+        mock_sock.bind.assert_called_once_with(("127.0.0.1", 56997))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -52,7 +52,7 @@ fetch() {
     printf '正在获取 %s …\n' "$archive"
     status=$(/usr/bin/curl -q -fLsS --connect-timeout 15 --retry 2 --max-time 1800 \
         --proto '=https' --proto-redir '=https' -w '%{http_code}' -o "$stage/$archive" "$url") && return 0
-    fail "下载未完成（HTTP $status）。请确认网络，或把组织者提供的 $archive 放在 start.sh 旁边后重试。无需提供密码或令牌。"
+    fail "下载未完成（HTTP ${status}）。请确认网络，或把组织者提供的 $archive 放在 start.sh 旁边后重试。无需提供密码或令牌。"
 }
 if [ ! -e "$app" ]; then
     [ "$action" = setup ] || fail '当前活动文件夹尚未准备，请先执行 bash start.sh setup。'

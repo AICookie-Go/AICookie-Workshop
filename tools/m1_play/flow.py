@@ -24,6 +24,7 @@ from idf_env import VERSION, resolve_idf
 from module_versions import versions
 
 MAX_APP = 0x260000  # Existing generator ceiling, not an upload or installation approval.
+WINDOWS = sys.platform == "win32"
 
 
 def level(title, chart):
@@ -210,6 +211,8 @@ def free_port(preferred):
     if not 0 <= preferred <= 65535:
         raise ValueError("端口超出范围")
     with socket.socket() as probe:
+        if WINDOWS:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         try:
             probe.bind(("127.0.0.1", preferred))
         except OSError:

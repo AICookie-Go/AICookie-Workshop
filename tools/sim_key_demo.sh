@@ -33,7 +33,7 @@ PORT=5591; CTRL=5592
 
 ESP_EMU="${ESP_EMU:-$HOME/.local/bin/esp-emu}"
 [ -x "$ESP_EMU" ] || { echo "[keys] 找不到 esp-emu"; exit 3; }
-[ -f "$MERGED" ] || { echo "[keys] 缺少 $MERGED，先跑 tools/build_sim.sh"; exit 2; }
+[ -f "$MERGED" ] || { echo "[keys] 缺少 ${MERGED}，先跑 tools/build_sim.sh"; exit 2; }
 
 mkdir -p "$OUTDIR" || exit 1
 OUTDIR="$(mktemp -d "$OUTDIR/run.XXXXXXXX")" || exit 1
@@ -113,7 +113,7 @@ else
 fi
 
 if [ "$shots" -lt 3 ]; then
-    echo "[keys] FAIL 断言3：出图不足 3 张（实际 $shots）" >&2
+    echo "[keys] FAIL 断言3：出图不足 3 张（实际 ${shots}）" >&2
     fail=1
 else
     echo "[keys] PASS 断言3：出图 $shots 张（首页 / 焦点移动 / 进入后）"

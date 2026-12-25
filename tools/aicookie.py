@@ -143,6 +143,7 @@ def run_tests():
             subprocess.run([str(binary)], cwd=ROOT, check=True)
             print(name, "PASS")
     subprocess.run([sys.executable, "tools/check_repo.py", "links"], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, "tools/check_repo.py", "shell"], cwd=ROOT, check=True)
     print(json.dumps({**info, "static": "PASS", "host": "PASS", "build": "NOT RUN",
                       "simulator": "NOT RUN", "device": "NOT RUN", "font_coverage": "NOT RUN",
                       "forbidden_api_audit": "NOT RUN"}))
