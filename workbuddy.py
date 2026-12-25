@@ -1,4 +1,4 @@
-"""Offline M1 source preview. Only run reviewed, trusted native code."""
+"""Workshop preview with opt-in host services. Only run reviewed, trusted native code."""
 import argparse
 import os
 import uuid
@@ -6,10 +6,16 @@ from collections import OrderedDict
 import shutil
 import subprocess
 import tempfile
-from tools.host_cc import host_command
+import errno
+import sys
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+
+if __name__ == "__main__" and sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tools.host_cc import host_command
+from tools.play_features import uses_services
 
 ROOT = Path(__file__).resolve().parent / "tools/m1_play"
 HOST = ROOT / "host"
@@ -50,7 +56,10 @@ class Preview(BaseHTTPRequestHandler):
         if self.path not in FILES:
             return self.send_error(404)
         name, mime = FILES[self.path]
-        self.reply((HOST / name).read_bytes(), mime)
+        data = (HOST / name).read_bytes()
+        if name == "index.html" and self.server.services:
+            data = data.replace(b'<main data-runtime="browser">', b'<main data-runtime="browser" data-services>')
+        self.reply(data, mime)
 
     def do_POST(self):
         if (self.path != "/tick" or self.headers.get("Origin") != self.server.origin
@@ -73,11 +82,15 @@ class Preview(BaseHTTPRequestHandler):
         if not key.isascii() or not 1 <= len(key) <= 48:
             return self.send_error(400)
         games = self.server.games
+        services = self.server.services
         if reset:
             if key in games:
                 stop(games.pop(key))
             if len(games) >= 4:
-                stop(games.popitem(last=False)[1])
+                old, proc = games.popitem(last=False)
+                stop(proc)
+                if services:
+                    services.drop(old)
             games[key] = subprocess.Popen([str(self.server.exe)], cwd=self.server.exe.parent,
                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         if key not in games:
@@ -86,12 +99,19 @@ class Preview(BaseHTTPRequestHandler):
         proc = games[key]
         if proc.poll() is not None:
             return self.send_error(500)
-        proc.stdin.write(f"{ms} {held} {pressed} {reset}\n".encode())
-        proc.stdin.flush()
-        output = read_frame(proc.stdout)
+        try:
+            if services:
+                proc.stdin.write(services.before(key, reset))
+            proc.stdin.write(f"{ms} {held} {pressed} {reset}\n".encode())
+            proc.stdin.flush()
+            output = read_frame(proc.stdout)
+        except OSError:
+            output = None
         if output is not None:
-            return self.reply(output)
+            return self.reply(services.after(key, output) if services else output)
         stop(games.pop(key))
+        if services:
+            services.drop(key)
         self.send_error(500)
 
 
@@ -103,10 +123,22 @@ def stop(proc):
     proc.stdout.close()
 
 
+DEFAULT_PORT = 56997
+
+
+def open_server(port):
+    try:
+        return HTTPServer(("127.0.0.1", DEFAULT_PORT if port is None else port), Preview)
+    except OSError as exc:
+        if port is not None or exc.errno != errno.EADDRINUSE:
+            raise
+        return HTTPServer(("127.0.0.1", 0), Preview)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--port", type=int, default=56997)
+    parser.add_argument("--port", type=int)
     parser.add_argument("--no-open", action="store_true")
     args = parser.parse_args()
     cc = (shutil.which(os.environ["CC"]) if os.getenv("CC") else
@@ -119,12 +151,16 @@ def main():
                         str(HOST / "driver.c"), str(args.source.resolve()),
                         "-o", str(exe), "-lm"], check=True, cwd=tmp)
         try:
-            server = HTTPServer(("127.0.0.1", args.port), Preview)
-        except OSError:
+            server = open_server(args.port)
+        except (OSError, OverflowError):
             parser.error("端口不可用，请核对原预览进程，或用 --port 0 选择空闲端口")
         with server:
             server.instance = uuid.uuid4().hex
             server.games = OrderedDict()
+            server.services = None
+            if uses_services(args.source.read_bytes()):
+                from tools.m1_play.host.services import PlayServices
+                server.services = PlayServices(args.source)
             server.exe = exe
             server.origin = f"http://127.0.0.1:{server.server_port}"
             try:
@@ -135,6 +171,8 @@ def main():
             except KeyboardInterrupt:
                 pass
             finally:
+                if server.services:
+                    server.services.close()
                 for game in server.games.values():
                     stop(game)
 

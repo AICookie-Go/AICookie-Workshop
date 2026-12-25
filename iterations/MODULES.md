@@ -48,3 +48,9 @@
 2. 只将实际使用的文件纳入[打包清单](../tools/lite/package_m1.py)，更新来源提交和版本。在干净源码根目录运行 `python3 tools/lite/package_m1.py --output ../release`，按文件列表和摘要复核产物。不打包活动目录、个人源码、编译输出或设备资料。
 3. 在两个原生启动脚本更新版本、ZIP、模块入口和清单的 SHA-256。把新版脚本摘要和固定标签同步到 [START.md](../START.md)。用 `python3 tools/aicookie.py test` 和 `python3 -m unittest discover -s tools/m1_play` 回归。
 4. 用已发基础包验证清洁安装、旧版目录升级、断网复用、异常模块拒绝、源码回放和独立 BIN。按授权仅发布本次小包，复核匿名下载的字节和报告。无需更换未变的基础包。
+
+## 电脑试玩扩展
+
+[PREVIEW_VERSION](PREVIEW_VERSION) 独立记录候选 0.5.0。源码来自 Demoday 4f88c27，适配 Workshop 入口 v0.4.0、活动包 v0.2.0。按[使用说明](../WORKSHOP-PREVIEW.md)在旧活动根目录增放扩展。只要不调用扩展入口，原入口不加载此模块。服务作品不能使用现有 M1 模块。
+
+维护者在源码根目录执行 `python3 -B tools/lite/package_preview.py --output <新空目录>`，选用生成的 Workshop-Preview 外层 ZIP。脚本按清单生成内部 ZIP，将其 SHA-256 固定到两份扩展启动脚本。原启动脚本、活动 ZIP 与 M1 包保持原样。修改内容后换新版号，保留先前版本及用户目录。

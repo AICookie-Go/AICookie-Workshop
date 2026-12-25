@@ -1,0 +1,7 @@
+[
+  {"ms": 0, "text": ["BEIJING", "READY", "DEFAULT", "NO READING"]},
+  {"ms": 100, "keys": ["RIGHT"], "text": ["SHANGHAI", "SAVED", "LOADING", "NO READING"]},
+  {"ms": 200, "keys": ["LEFT"], "text": ["BEIJING", "SAVED", "LOADING"]},
+  {"ms": 300, "keys": ["A"], "text": ["BEIJING", "LOADING"]},
+  {"ms": 400, "keys": ["B"], "text": ["BEIJING", "LOADING"]}
+]

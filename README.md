@@ -1,5 +1,7 @@
 <h1 align="center">AICookie 创作机 · 线下工作坊</h1>
 
+> 需要联网或小存档且已领取[电脑试玩扩展](WORKSHOP-PREVIEW.md)时，用 start-preview 入口继续。扩展源码已纳入本仓，组织者可按[模块说明](iterations/MODULES.md#电脑试玩扩展)生成扩展包。服务作品仅限电脑试玩。原入口和活动包保持不变。
+
 <p align="center">
   <strong>带上装好 WorkBuddy 的电脑，现场做出第一个能玩的作品。</strong><br>
   游戏、计时器、像素画板，作品保存在你的电脑上。

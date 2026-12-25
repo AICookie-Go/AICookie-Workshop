@@ -37,7 +37,8 @@
 | 消抖、连发、双击 | [输入组件](../components/input_abstraction/include/input_abstraction.h)供工程集成 | [状态机测试](../tests/test_input_fsm.c)检查逻辑，物理按键另测 |
 | 读取资源、缓存音频 | [运行模块](../main/play_runtime/README.md)提供读取重试与 PCM 队列 | [模块测试](../tests/test_play_runtime.c)检查重试和缓冲。实际存储、录音与播放需要驱动 |
 | 蓝牙配网 | [系统组件](../components/ble_provision/include/aic_wifi_prov.h)供工程集成 | 按[配网说明](development/engineering/wifi-provisioning.md)在目标设备核验。单文件尚无通用联网接口 |
-| 存档、传感器、语音对话、远程 Agent | 单文件暂无对应接口 | 先用标注来源的样例数据验证交互，再分别核验设备、服务和故障恢复 |
+| HTTPS GET、小存档 | [电脑试玩扩展](development/services.md)，引入 play_services.h | 限电脑端，M1 暂不支持 |
+| 传感器、语音对话、远程 Agent | 单文件暂无对应接口 | 先用标注来源的样例数据验证交互，再分别核验设备、服务和故障恢复 |
 
 [更多示例与按键用例](../examples/README.md) · [如何运行行为测试](development/behavior-tests.md)
 

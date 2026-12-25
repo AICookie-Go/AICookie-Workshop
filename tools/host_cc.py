@@ -11,6 +11,8 @@ def host_command(cc):
 
 
 def python_command():
+    if os.getenv("AICOOKIE_LITE") and (Path(__file__).resolve().parents[1] / "preview-module.json").is_file():
+        return r"& .\start-preview.ps1 run" if os.name == "nt" else "bash start-preview.sh run"
     if os.getenv("AICOOKIE_LITE"):
         return r"& .\tools\workshop.ps1 run" if os.name == "nt" else "bash tools/workshop.sh run"
     return "python3"

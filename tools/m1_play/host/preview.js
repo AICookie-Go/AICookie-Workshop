@@ -47,6 +47,11 @@ window.onkeydown = window.onkeyup = e => {
 };
 window.onblur = () => { active.clear(); pressed = 0; edge(null,null,false); };
 document.querySelector('#reset').onclick = () => location.reload();
+if (document.querySelector('main[data-services]')) {
+  document.querySelector('#device-push').textContent = '仅电脑试玩';
+  dialog.querySelector('h2').textContent = '仅电脑试玩';
+  dialog.querySelector('p').textContent = '作品使用了联网或存档接口。当前 M1 构建包尚未接入这些接口，无法为此作品生成掌机应用。';
+}
 document.querySelector('#device-push').onclick = () => dialog.showModal();
 document.querySelector('#download').onclick = e => { e.currentTarget.href = screen.toDataURL(); };
 

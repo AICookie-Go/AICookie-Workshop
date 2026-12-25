@@ -16,12 +16,47 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from host_cc import host_command, python_command
 
-ROOT = Path(__file__).resolve().parents[1]
+from play_features import uses_services
+
+MODULE = Path(__file__).resolve().parents[1]
+INSTALLED = (MODULE / "preview-module.json").is_file()
+ROOT = MODULE.parent if INSTALLED else MODULE
+PREVIEW_VERSION = (MODULE / "iterations/PREVIEW_VERSION").read_text().strip()
+EXTRA = MODULE / "examples/original"
+
 IDEAS = ROOT / "ideas"
 EXAMPLES = ROOT / "examples/original"
-HOST = ROOT / "tools/m1_play"
+HOST = MODULE / "tools/m1_play"
 API = HOST / "open/play.h"
-VERSION_FILE = ROOT / "iterations/VERSION"
+SERVICE_API = HOST / "open/play_services.h"
+VERSION_FILE = MODULE / "iterations/VERSION"
+
+
+def service_fingerprint(source):
+    if uses_services(source.read_bytes()):
+        return hashlib.sha256(SERVICE_API.read_bytes()).hexdigest()
+    return None
+
+
+def capabilities():
+    """Describe this preview without opening the network or touching any device."""
+    return {
+        "preview_version": PREVIEW_VERSION, "toolkit_version": toolkit_version(),
+        "stage": "local-candidate",
+        "header": SERVICE_API.relative_to(ROOT).as_posix(),
+        "services_api_sha256": hashlib.sha256(SERVICE_API.read_bytes()).hexdigest(),
+        "host": {"https_get": "ASYNC", "default_host": "api.open-meteo.com",
+                 "allowed_hosts": os.getenv("AICOOKIE_NET_HOSTS", "api.open-meteo.com").split(","),
+                 "offline": os.getenv("AICOOKIE_NET_OFFLINE") == "1",
+                 "response_bytes": 4095, "storage": "PER_SOURCE_PATH",
+                 "max_keys": 10, "value_bytes": 511, "cache_seconds": 300},
+        "bundled_m1": {"network": "UNSUPPORTED", "persistent_store": "UNSUPPORTED",
+                       "services_bin": "BLOCKED", "ordinary_play_h": "M1 V1.1"},
+        "example": (EXTRA / "connected.c").relative_to(ROOT).as_posix(),
+        "guide": (MODULE / "docs/development/services.md").relative_to(ROOT).as_posix(),
+        "skill": (MODULE / "skills/play-services/SKILL.md").relative_to(ROOT).as_posix(),
+        "live": "NOT RUN", "browser": "NOT RUN", "device": "NOT RUN",
+    }
 
 
 def toolkit_version():
@@ -100,17 +135,24 @@ def create(name, example):
     if IDEAS.is_symlink():
         raise ValueError("ideas 必须是本项目下的普通目录")
     IDEAS.mkdir(exist_ok=True)
-    source = EXAMPLES / (example + ".c") if example else ROOT / "templates/original/play.c"
+    folder = EXTRA if example == "connected" else EXAMPLES
+    source = folder / (example + ".c") if example else ROOT / "templates/original/play.c"
     path = IDEAS / (name + ".c")
     data = source.read_bytes()
+    case = path.with_suffix(".test.json")
+    if example == "connected" and (case.exists() or case.is_symlink()):
+        raise FileExistsError("同名测试已存在，请换一个作品名")
     with path.open("xb") as handle:
         handle.write(data)
+    if example == "connected":
+        with case.open("xb") as handle:
+            handle.write(source.with_suffix(".test.json").read_bytes())
     return dict(describe(path), next=f"{python_command()} workbuddy.py ideas/{path.name}")
 
 
 def source_path(arg):
     path = Path(arg).absolute()
-    if path.parent not in (IDEAS, EXAMPLES) or path.parent.is_symlink():
+    if path.parent not in (IDEAS, EXAMPLES, EXTRA) or path.parent.is_symlink():
         raise ValueError("请选择本仓库 ideas/ 或 examples/original/ 下的单个作品")
     return path
 
@@ -123,10 +165,13 @@ def handoff(arg):
     source = info["path"]
     action = "test" if path.with_suffix(".test.json").is_file() else "check"
     api = hashlib.sha256(API.read_bytes()).hexdigest()
+    services = service_fingerprint(path)
+    extra = (f"请按 WORKSHOP-PREVIEW.md 使用 v{PREVIEW_VERSION} 扩展，核对 play_services.h 摘要 {services}，先查询 capabilities。仅电脑端，"
+             "保留原路径及独立存档，不能生成掌机应用。\n") if services else ""
     return (
         f"请在当前 AICookie 工程继续修改 {source}，读本地 README.md 入口表和 AGENTS.md，接口有变化才查 play.h。\n"
         f"工具链版本 v{toolkit_version()}。交接时的源码 SHA-256 为 {info['sha256']}，play.h 的 SHA-256 为 {api}。\n"
-        "先比对两份摘要。有差异就说明变更并保留现有文件，核对要改的版本。\n"
+        f"{extra}先比对以上摘要。有差异就说明变更并保留现有文件，核对要改的版本。\n"
         "保留可恢复副本，只改本作品，保留没有要求更改的规则与操作。\n"
         f"审查源码和用例，改后执行 {python_command()} tools/creator.py {action} {source}，再用 {python_command()} workbuddy.py {source} 本机试玩。\n"
         "报告改动、实际按键结果、未验证项与新版本。不要上传、推送或操作设备。\n"
@@ -201,6 +246,7 @@ def check(arg, *, behavior=False):
     path = source_path(arg)
     info = describe(path)
     api_digest = hashlib.sha256(API.read_bytes()).hexdigest()
+    services = service_fingerprint(path)
     if behavior:
         case = path.with_suffix(".test.json")
         if case.is_symlink() or not case.is_file():
@@ -217,7 +263,8 @@ def check(arg, *, behavior=False):
         subprocess.run([*host_command(cc), "-std=c11", "-O2", "-I", str(API.parent), str(HOST / "host/driver.c"),
                         str(path), "-o", str(target), "-lm"], cwd=tmp, check=True, timeout=90)
         def unchanged():
-            if describe(path) != info or hashlib.sha256(API.read_bytes()).hexdigest() != api_digest:
+            if (describe(path) != info or hashlib.sha256(API.read_bytes()).hexdigest() != api_digest
+                    or service_fingerprint(path) != services):
                 raise ValueError("源码或接口发生变化，请重新检查")
             if behavior and case.read_bytes() != data:
                 raise ValueError("行为用例发生变化，请重新验证")
@@ -225,6 +272,9 @@ def check(arg, *, behavior=False):
         unchanged()
         result = dict(info, toolkit_version=toolkit_version(), api_sha256=api_digest, host_link="PASS", gameplay="NOT RUN",
                       browser="NOT RUN", firmware="NOT RUN", device="NOT RUN")
+        if services:
+            result.update(preview_version=PREVIEW_VERSION, services_api_sha256=services, live="NOT RUN", persistent_store="NOT RUN",
+                          bundled_m1=capabilities()["bundled_m1"])
         if behavior:
             replay(target, steps, frames)
             unchanged()
@@ -237,28 +287,35 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     commands = ap.add_subparsers(dest="action", required=True)
     commands.add_parser("version", help="显示创作者工具链版本，无需编译器或 Git")
+    commands.add_parser("capabilities", help="查看联网和存档能力，不发起网络请求")
     commands.add_parser("doctor")
     commands.add_parser("list")
     new = commands.add_parser("new")
     new.add_argument("name")
-    new.add_argument("--from-example", choices=sorted(f.stem for f in EXAMPLES.glob("*.c")))
+    new.add_argument("--from-example", choices=sorted({f.stem for f in EXAMPLES.glob("*.c")} | {"connected"}))
     commands.add_parser("check").add_argument("source")
     commands.add_parser("test", help="执行可信的本机作品并回放同名 .test.json").add_argument("source")
     commands.add_parser("handoff", help="只打印交接给 AI 的指令和版本，不含源码").add_argument("source")
     a = ap.parse_args()
+    if a.action == "capabilities":
+        return capabilities()
     if a.action == "version":
         from module_versions import versions
-        return versions()
+        return dict(versions(), preview_version=PREVIEW_VERSION)
     if a.action == "handoff":
         return handoff(a.source)
     if a.action == "new":
         return create(a.name, a.from_example)
     if a.action == "list":
-        return {folder.name: [f.name for f in sorted(folder.glob("*.c")) if not f.is_symlink()]
+        listing = {folder.name: [f.name for f in sorted(folder.glob("*.c")) if not f.is_symlink()]
                 for folder in (IDEAS, EXAMPLES) if not folder.is_symlink()}
+        if INSTALLED:
+            listing["preview_examples"] = [capabilities()["example"]]
+        return listing
     if a.action in ("check", "test"):
         return check(a.source, behavior=a.action == "test")
-    required = [API, ROOT / "workbuddy.py", ROOT / "templates/original/play.c",
+    required = [API, SERVICE_API, HOST / "host/services.h", HOST / "host/services.py",
+                MODULE / "tools/play_features.py", MODULE / "workbuddy.py", ROOT / "templates/original/play.c",
                 *[HOST / "host" / x for x in ("driver.c", "preview.js", "index.html", "m1-front.png")]]
     missing = [f.relative_to(ROOT).as_posix() for f in required if not f.is_file()]
     cc = compiler()

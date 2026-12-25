@@ -1,5 +1,7 @@
 # 用 WorkBuddy 或 Codex 做第一个作品
 
+> 需要联网或小存档且已领取[电脑试玩扩展](WORKSHOP-PREVIEW.md)时，用 start-preview 入口继续。扩展为本地候选，服务作品仅限电脑试玩。原入口和活动包保持不变。
+
 装好 WorkBuddy，确认可以对话。新建一个本地空白文件夹，例如 `AICookieLab`，用 WorkBuddy 打开后发送[首页指令](README.md#复制给-ai)。助手将按[启动指引](START.md)配置当前文件夹。无需自行选择包、配置 Python 或登录 GitHub。首次需要网络，活动现场也可由组织者提供[备用包](docs/offline.md)。
 
 等助手分别说明 **S3 编译验证** 和 **电脑试玩检查** 的结果。工作区保留 `.aicookie/` 环境和 `AICookie-Workshop/` 工程。下次打开最外层，按根目录的 `AGENTS.md` 继续。

@@ -1,5 +1,6 @@
 #include "play.h"
 #include <stdio.h>
+#include "services.h"
 
 // One line per draw operation. A dot terminates the response to a tick.
 void rect(int x,int y,int w,int h,uint16_t color) {
@@ -20,7 +21,13 @@ void present(int x,int y,int w,int h) {
 }
 int main(void) {
     unsigned ms,held,pressed,reset;
-    while(scanf("%u%u%u%u",&ms,&held,&pressed,&reset)==4) {
+    static char line[8240]; /* 4095 hex-encoded bytes + id, state and CRLF */
+    while (fgets(line, sizeof line, stdin)) {
+        if ((line[0] == 'K' || line[0] == 'N') && line[1] == ' ') {
+            receive(line);
+            continue;
+        }
+        if (sscanf(line, "%u%u%u%u", &ms, &held, &pressed, &reset) != 4) continue;
         if(reset) {
             rect(0,0,WIDTH,HEIGHT,0);
             play_init();
