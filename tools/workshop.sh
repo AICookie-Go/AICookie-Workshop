@@ -23,7 +23,7 @@ py="$kit/python/bin/python3"
 if [ ! -x "$py" ]; then
     if [ "$1" != setup ]; then echo '尚未安装，请先执行 bash tools/workshop.sh setup' >&2; exit 2; fi
     src=sdk/lite/payload/python-macos-arm64.tar.gz
-    [ -f "$src" ] || { echo "缺少 $src，请领取 macos-arm64 活动 ZIP，源码快照不含工具。" >&2; exit 2; }
+    [ -f "$src" ] || { echo "缺少 ${src}，请领取 macos-arm64 活动 ZIP，源码快照不含工具。" >&2; exit 2; }
     hash=7089d127a9933d860b3e4ae704234c664d2713825f27c0c6b89dd399adabbdf6
     [ "$(/usr/bin/shasum -a 256 "$src" | cut -c1-64)" = "$hash" ] || { echo "校验失败 $src" >&2; exit 2; }
     mkdir -p "$base"

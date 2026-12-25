@@ -46,7 +46,7 @@ if [ -z "${ESP_EMU:-}" ] || [ ! -x "$ESP_EMU" ]; then
 fi
 
 if [ ! -f "$MERGED" ]; then
-    echo "[sim] 缺少 $MERGED，先跑 tools/build_all.sh 并生成合并镜像。" >&2
+    echo "[sim] 缺少 ${MERGED}，先跑 tools/build_all.sh 并生成合并镜像。" >&2
     exit 2
 fi
 
@@ -85,7 +85,7 @@ if [ "$reached" -eq 0 ]; then
 fi
 
 if [ "$rc" -ne 0 ]; then
-    echo "[sim] 失败：退出码 $rc（非 0），虽已命中启动标记。" >&2
+    echo "[sim] 失败：退出码 ${rc}（非 0），虽已命中启动标记。" >&2
     exit 1
 fi
 

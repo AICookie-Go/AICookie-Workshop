@@ -93,3 +93,31 @@ fake_curl() {
             self.assertEqual(cached.read_bytes(), b"corrupt")
             url = "https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.5.0/" + bundle.name
             self.assertEqual((work / "requests").read_text().splitlines(), [url, url])
+
+    def test_fetch_failure_message_under_bash32(self):
+        # macOS /bin/bash is 3.2, where "$status）" with set -u raises unbound variable.
+        entry = (ROOT / "start.sh").read_text(encoding="utf-8")
+        fetch = entry[entry.index("fetch() {"):entry.index('if [ ! -e "$app" ]; then')]
+        script = (
+            "set -euo pipefail\n"
+            "fail() { printf '%s\\n' \"$*\" >&2; exit 2; }\n"
+            "repo=AICookie-Go/AICookie-Workshop\n"
+            "release=v0.4.0\n"
+            "archive=AICookie-M1-v0.4.0.zip\n"
+            "stage=/tmp\n"
+            + fetch.replace("/usr/bin/curl", "fake_curl")
+            + "fake_curl() { printf '000'; return 35; }\n"
+            + "fetch\n"
+        )
+        r = subprocess.run(["/bin/bash", "-c", script], capture_output=True, text=True, timeout=5)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertNotIn("unbound variable", r.stderr)
+        self.assertIn("HTTP 000", r.stderr)
+        self.assertIn("AICookie-M1-v0.4.0.zip", r.stderr)
+
+    def test_shell_scripts_brace_vars_before_non_ascii(self):
+        r = subprocess.run(
+            ["python3", str(ROOT / "tools/check_repo.py"), "shell"],
+            cwd=ROOT, capture_output=True, text=True, timeout=10,
+        )
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

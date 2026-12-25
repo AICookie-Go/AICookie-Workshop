@@ -31,8 +31,8 @@ CTRL=5592
 SHOT_AFTER=8   # 秒：等 LVGL 把首页画完再截图
 
 ESP_EMU="${ESP_EMU:-$HOME/.local/bin/esp-emu}"
-[ -x "$ESP_EMU" ] || { echo "[ui] 找不到 esp-emu（$ESP_EMU）"; exit 3; }
-[ -f "$MERGED" ] || { echo "[ui] 缺少 $MERGED，先跑 tools/build_sim.sh"; exit 2; }
+[ -x "$ESP_EMU" ] || { echo "[ui] 找不到 esp-emu（${ESP_EMU}）"; exit 3; }
+[ -f "$MERGED" ] || { echo "[ui] 缺少 ${MERGED}，先跑 tools/build_sim.sh"; exit 2; }
 [ -f "$COSIM" ]  || { echo "[ui] 缺少 $COSIM"; exit 3; }
 
 mkdir -p "$(dirname "$OUT")"

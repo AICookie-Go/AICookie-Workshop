@@ -29,7 +29,7 @@ PORT=5601; CTRL=5602
 
 ESP_EMU="${ESP_EMU:-$HOME/.local/bin/esp-emu}"
 [ -x "$ESP_EMU" ] || { echo "[press] 找不到 esp-emu（curl -fsSL https://raw.githubusercontent.com/espressif/esp-emulator/main/install.sh | sh）"; exit 3; }
-[ -f "$MERGED" ] || { echo "[press] 缺少 $MERGED，先跑 ./tools/build_sim.sh"; exit 2; }
+[ -f "$MERGED" ] || { echo "[press] 缺少 ${MERGED}，先跑 ./tools/build_sim.sh"; exit 2; }
 
 mkdir -p "$OUTDIR" || exit 1
 OUTDIR="$(mktemp -d "$OUTDIR/run.XXXXXXXX")" || exit 1
