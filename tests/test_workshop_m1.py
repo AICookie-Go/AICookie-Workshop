@@ -7,9 +7,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
-from tools.lite.package_m1 import offline, package
+from tools.lite.package_m1 import FILES, offline, package
 from tools.workshop_bin import select_source, verify_module
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,6 +103,36 @@ fake_curl() {
         self.assertEqual((self.stage / "requests").read_text().splitlines(), [expected])
         self.assertEqual((app / "m1-v0.4.0/old").read_bytes(), b"keep")
         self.assertEqual((app / "ideas/play.c").read_bytes(), b"keep")
+
+    def test_sdk_changes_require_a_fresh_module_version(self):
+        repo = self.stage / "repo"
+        shutil.copytree(ROOT / "sdk/m1", repo / "sdk/m1")
+        for name in FILES:
+            rel = "iterations/M1_VERSION" if name == "iterations/VERSION" else name
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / rel, repo / rel)
+        version = repo / "iterations/M1_VERSION"
+        version.write_bytes(b"0.6.0\n")
+        out = self.stage / "dist"
+        lock_path = repo / "sdk/m1.lock.json"
+        shutil.copyfile(ROOT / "sdk/m1.lock.json", lock_path)
+        lock = json.loads(lock_path.read_bytes())
+        with patch("tools.lite.package_m1.ROOT", repo):
+            driver = repo / "sdk/m1/audio/m1_audio.c"
+            driver.write_bytes(driver.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "m1_audio.c"):
+                package(out)
+            lock["sha256"]["audio/m1_audio.c"] = hashlib.sha256(driver.read_bytes()).hexdigest()
+            lock_path.write_text(json.dumps(lock))
+            with self.assertRaisesRegex(ValueError, "M1_VERSION"):
+                package(out)
+            self.assertFalse(out.exists())
+            version.write_bytes(b"0.6.1\n")
+            with zipfile.ZipFile(package(out)) as z:
+                meta = json.loads(z.read("module.json"))
+                self.assertEqual(meta["sdk"], {k: lock[k] for k in ("repository", "tag", "commit", "game_sdk")})
+                self.assertEqual({k: v for k, v in meta["files"].items() if k.startswith("sdk/m1/")},
+                                 {"sdk/m1/" + k: v for k, v in lock["sha256"].items()})
 
     def test_offline_bundle_is_self_consistent(self):
         module = package(self.stage)

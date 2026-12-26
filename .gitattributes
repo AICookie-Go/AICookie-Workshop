@@ -3,3 +3,5 @@ tools/lite/*.txt text eol=lf
 tools/workshop.sh text eol=lf
 start.sh text eol=lf
 start.ps1 text eol=lf
+sdk/m1/** -text
+sdk/m1.lock.json -text

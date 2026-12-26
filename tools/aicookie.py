@@ -127,7 +127,7 @@ def run_tests():
                  "components", "skills", "tools", "templates/minimal-play/play_main.c"):
         if not (ROOT / name).exists():
             raise ValueError(f"缺少路径 {name}")
-    for script in (["tools/check_pins.py"],
+    for script in (["tools/check_m1_sdk.py"], ["tools/check_pins.py"],
                    ["-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"]):
         subprocess.run([sys.executable] + script, cwd=ROOT, check=True)
     if not CC:

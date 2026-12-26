@@ -15,7 +15,15 @@
 | [v0.2.0](v0.2.0.md) | Workshop v0.2.0 | 无 | 工作坊按平台分发的首版活动包 |
 | [v0.1.1](v0.1.1.md) 与 [v0.1.0](v0.1.0.md) | 未提供工作坊活动包 | 无 | 沿用 Demoday 早期历史 |
 
-[Demoday v0.2.1](https://github.com/AICookie-Go/AICookie-Demoday/tree/v0.2.1) 提供本版 Game SDK 和构建工具，精确来源见[模块打包清单](../tools/lite/package_m1.py)。旧 M1 v0.4.0 使用 Demoday v0.2.0。[Workshop v0.2.0](v0.2.0.md) 是工作坊首版活动包，两者只碰巧使用相同的版本号。发布附件以相应仓库的实际清单为准。
+M1 v0.6.0 的 `module.json` 保留 `upstream` 指向 [Demoday v0.2.1](https://github.com/AICookie-Go/AICookie-Demoday/tree/v0.2.1) 的原始封装来源。旧 M1 v0.4.0 使用 Demoday v0.2.0。[Workshop v0.2.0](v0.2.0.md) 是工作坊首版活动包，两者只碰巧使用相同的版本号。发布附件以相应仓库的实际清单为准。
+
+## 固定驱动版本
+
+M1 驱动统一在私有仓库 `AICookie-Go/AICookie-M1-Firmware` 维护。Workshop 和 Demoday 各自选择版本。Workshop 随仓保存驱动，[锁文件](../sdk/m1.lock.json)记录 Firmware 标签、完整提交号、SDK 版本和逐文件 SHA-256。创作者沿用 Workshop 入口，无需访问私有仓库。
+
+1. 维护者在 Firmware 仓库执行 `python3 tools/sync_sdk.py sync --tag game-sdk-v0.2.0 --target ../AICookie-Workshop` 比对当前版本。升级时替换为已确认的新标签，先查看差异，再在同一命令末尾加 `--write`。驱动修复先回 Firmware 发新标签，勿在本仓单改驱动或手改摘要。
+2. 回到 Workshop，核对驱动、锁文件与[校验脚本](../tools/check_m1_sdk.py)的差异，运行 `python3 tools/check_m1_sdk.py` 离线验证。维护测试和 M1 打包都会校验。
+3. M1 v0.6.0 只可按原清单复包。驱动变化须先更新 [M1 构建包版本](M1_VERSION)，按[独立打包步骤](#保持-workshop-可独立使用)复核。新版清单用 `sdk` 记录 Firmware 来源，`tooling_upstream` 记录构建工具来源。
 
 ## 模块入口
 
@@ -47,8 +55,8 @@
 按需要挑选上游变动，逐项审查版本差异和测试。保留本仓启动入口、精简环境、试玩与作品目录约定。上游不会自动同步，创作者的电脑也无需访问 Demoday。
 
 1. 在维护分支比对上游固定提交和上表记录。单独检查板型、分区布局、作品接口及版本。若 `play.h` 变动，先确认与已发基础包是否兼容。保留本仓的 Lite 环境选择及旧套件依赖处理。
-2. 只将实际使用的文件纳入[打包清单](../tools/lite/package_m1.py)，更新来源提交和版本。在干净源码根目录运行 `python3 tools/lite/package_m1.py --output ../release --offline`，按文件列表和摘要复核产物。不打包活动目录、个人源码、编译输出或设备资料。
-3. 在两个原生启动脚本更新版本、ZIP、模块入口和清单的 SHA-256。把新版脚本摘要和固定标签同步到 [START.md](../START.md)。用 `python3 tools/aicookie.py test` 和 `python3 -m unittest discover -s tools/m1_play` 回归。
+2. 核对[打包清单](../tools/lite/package_m1.py)和来源版本。在干净源码根目录运行 `python3 tools/lite/package_m1.py --output ../candidate`，按文件列表和摘要复核产物。不打包活动目录、个人源码、编译输出或设备资料。
+3. 在两个原生启动脚本更新版本、ZIP、模块入口和清单的 SHA-256。把新版脚本摘要和固定标签同步到 [START.md](../START.md)。用 `python3 tools/lite/package_m1.py --output ../release --offline` 在新目录复包，再用 `python3 tools/aicookie.py test` 和 `python3 -m unittest discover -s tools/m1_play` 回归。
 4. 用已发基础包验证清洁安装、旧版目录升级、断网复用、异常模块拒绝、源码回放和独立 BIN。按授权仅发布本次小包，复核匿名下载的字节和报告。无需更换未变的基础包。
 
 ## 电脑试玩扩展

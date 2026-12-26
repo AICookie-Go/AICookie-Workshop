@@ -3,10 +3,20 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
+import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-UPSTREAM = "AICookie-Go/AICookie-Demoday@89374ee76ed6fe202b7769445d279f1bbfda9935"
+if __package__:
+    from ..check_m1_sdk import verify
+else:
+    sys.path.insert(0, str(ROOT / "tools"))
+    from check_m1_sdk import verify
+
+# The 0.6.0 launcher pins the original module.json, including its tooling origin.
+RELEASE_060 = "1a97b1c595ba7ce70b58449f8305a01f66d701f016cbbe1195e6be889c4d8890"
+TOOLING_UPSTREAM = "AICookie-Go/AICookie-Demoday@89374ee76ed6fe202b7769445d279f1bbfda9935"
 FILES = """
 LICENSE project.json iterations/VERSION
 tools/idf_env.py tools/verify_firmware.py tools/module_versions.py tools/workshop_bin.py
@@ -14,13 +24,7 @@ tools/m1_play/VERSION tools/m1_play/flow.py tools/m1_play/kit.py tools/m1_play/p
 tools/m1_play/open/play.h tools/m1_play/open/game0_main.c tools/m1_play/src/sound.c
 main/play_runtime/VERSION main/play_runtime/key_policy.h main/play_runtime/media_read.h
 main/play_runtime/pcm_queue.h main/play_runtime/rgb565.h
-sdk/m1/VERSION sdk/m1/kit.json sdk/m1/partitions.csv sdk/m1/partitions-1.1.csv sdk/m1/game0/sdkconfig.defaults
-sdk/m1/audio/CMakeLists.txt sdk/m1/audio/m1_audio.c sdk/m1/audio/m1_audio.h
-sdk/m1/game_sdk/jd9853_tn.h sdk/m1/game_sdk/jd9853_ips.h
-sdk/m1/game_sdk/CMakeLists.txt sdk/m1/game_sdk/board_pins.h sdk/m1/game_sdk/launcher_config.h
 """.split()
-FILES += [f"sdk/m1/game_sdk/{unit}.{ext}" for ext in ("c", "h") for unit in
-          ("game_display", "game_keys", "launcher_lcd", "launcher_boot", "launcher_battery", "launcher_eeprom")]
 
 
 def sha(data):
@@ -39,15 +43,29 @@ def write_zip(target, entries):
 
 
 def package(folder):
+    lock = verify(ROOT)
     entries = {}
-    for name in FILES:
+    for name in FILES + ["sdk/m1/" + rel for rel in lock["sha256"]]:
         path = ROOT / ("iterations/M1_VERSION" if name == "iterations/VERSION" else name)
         if path.resolve() != path:
             raise ValueError(f"Unexpected link at {name}")
         entries[name] = path.read_bytes()
     version = entries["iterations/VERSION"].decode("ascii").strip()
-    info = dict(version=version, upstream=UPSTREAM, files={k: sha(v) for k, v in entries.items()})
+    if (not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version)
+            or tuple(map(int, version.split("."))) < (0, 6, 0)):
+        raise ValueError("Unsupported M1 module version")
+    hashes = {k: sha(v) for k, v in entries.items()}
+    if any(hashes["sdk/m1/" + k] != v for k, v in lock["sha256"].items()):
+        raise ValueError("SDK changed during packaging")
+    info = dict(version=version, files=hashes)
+    if version == "0.6.0":
+        info["upstream"] = TOOLING_UPSTREAM
+    else:
+        info["tooling_upstream"] = TOOLING_UPSTREAM
+        info["sdk"] = {k: lock[k] for k in ("repository", "tag", "commit", "game_sdk")}
     entries["module.json"] = (json.dumps(info, sort_keys=True, indent=2) + "\n").encode("ascii")
+    if version == "0.6.0" and sha(entries["module.json"]) != RELEASE_060:
+        raise ValueError("Published M1 v0.6.0 inputs changed. Bump iterations/M1_VERSION and review launcher pins.")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"AICookie-M1-v{version}.zip"
     return write_zip(target, entries)
