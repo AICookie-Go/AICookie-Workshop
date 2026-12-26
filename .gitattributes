@@ -5,3 +5,23 @@ start.sh text eol=lf
 start.ps1 text eol=lf
 sdk/m1/** -text
 sdk/m1.lock.json -text
+tools/check_m1_sdk.py text eol=lf
+
+# The pinned module and offline ZIP are hashed byte-for-byte on every platform.
+/LICENSE text eol=lf
+/project.json text eol=lf
+/M1-BUILD.md text eol=lf
+iterations/M1_VERSION text eol=lf
+tools/idf_env.py text eol=lf
+tools/verify_firmware.py text eol=lf
+tools/module_versions.py text eol=lf
+tools/workshop_bin.py text eol=lf
+tools/m1_play/VERSION text eol=lf
+tools/m1_play/flow.py text eol=lf
+tools/m1_play/kit.py text eol=lf
+tools/m1_play/performance.py text eol=lf
+tools/m1_play/open/play.h text eol=lf
+tools/m1_play/open/game0_main.c text eol=lf
+tools/m1_play/src/sound.c text eol=lf
+main/play_runtime/VERSION text eol=lf
+main/play_runtime/*.h text eol=lf
