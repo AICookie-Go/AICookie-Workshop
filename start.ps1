@@ -1,4 +1,4 @@
-# AICookie Workshop v0.5.0, Windows x64. Copy this one file to the activity folder.
+# Workshop Preview v0.5.0 + M1 v0.6.0 on Windows x64.
 # Windows PowerShell 5.1 or PowerShell 7. Only setup and bin can fetch release assets.
 $ErrorActionPreference = 'Stop'
 $forward = @($args)
@@ -6,9 +6,12 @@ if ($forward.Count -eq 0) { $forward = @('setup') }
 $action = $forward[0]
 if ($action -cnotin 'setup','doctor','run','bin' -or
     ($action -in 'setup','doctor' -and $forward.Count -ne 1) -or
-    ($action -eq 'bin' -and $forward.Count -ne 2) -or
+    ($action -eq 'bin' -and ($forward.Count -ne 4 -or $forward[2] -cne '--hardware')) -or
     ($action -eq 'run' -and $forward.Count -lt 2)) {
-    throw 'Use .\start.ps1 [setup | doctor | run script.py [args...] | bin ideas/my-play.c]'
+    throw 'Use .\start.ps1 [setup | doctor | run script.py [args...] | bin ideas/my-play.c --hardware <id>]'
+}
+if ($action -eq 'bin' -and $forward[3] -cnotin 'm1-110-tn','m1-120-tn','m1-120-ips','m1-121-ips') {
+    throw 'Unknown --hardware. Verify board, panel, layout and Launcher. Both TN and IPS exist on 1.2.0.'
 }
 if ($PSVersionTable.PSVersion -lt [version]'5.1' -or [Environment]::OSVersion.Platform -ne 'Win32NT' -or
     $env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64' -or
@@ -143,27 +146,27 @@ function Assert-M1Module([string]$Folder) {
     if (![IO.Directory]::Exists($Folder)) { throw "Missing M1 module folder at $Folder." }
     Assert-M1Tree ([IO.DirectoryInfo]::new($Folder))
     $checks = @{
-        'tools\workshop_bin.py' = 'e3fb68aa3c7eb1f4ba58918ad0309e10a405e8301811fffc833ecbe189b44cb7'
-        'module.json' = '0f40bab88076a56a9a91fbb626ace1cf08e00714dbfd3f7a583cfc182300c1b6'
+        'tools\workshop_bin.py' = 'e3eaf24cd59d6d6010cae3c86594f67f001c9ef61afe739b653001c629dcfdc7'
+        'module.json' = '1a97b1c595ba7ce70b58449f8305a01f66d701f016cbbe1195e6be889c4d8890'
     }
     foreach ($relative in $checks.Keys) {
         $file = Join-Path $Folder $relative
         Assert-WorkshopPath $file
         if (![IO.File]::Exists($file) -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $checks[$relative]) {
-            throw "Missing or changed M1 v0.4.0 file at $file. Nothing will be replaced."
+            throw "Missing or changed M1 v0.6.0 file at $file. Nothing will be replaced."
         }
     }
 }
 
 function Initialize-M1Module {
-    $target = Join-Path $workshop 'm1-v0.4.0'
+    $target = Join-Path $workshop 'm1-v0.6.0'
     Assert-WorkshopPath $target
     if (!(Test-Path -LiteralPath $target)) {
         $scratch = Join-Path $activity ('.m1-' + [guid]::NewGuid().ToString('N'))
         New-Item -Path $scratch -ItemType Directory | Out-Null
         try {
-            $address = 'https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.4.0/AICookie-M1-v0.4.0.zip'
-            Expand-WorkshopZip $scratch 'AICookie-M1-v0.4.0.zip' $address '129daf8004d0e597f98ba4628cd6d3f6efded651867484041008bc4b755316eb'
+            $address = 'https://github.com/AICookie-Go/AICookie-Workshop/releases/download/v0.6.0/AICookie-M1-v0.6.0.zip'
+            Expand-WorkshopZip $scratch 'AICookie-M1-v0.6.0.zip' $address '40a792fd2867fd11d9290fde55ff0d52b72f7875be4781f0efaa9c926d15a7d0'
             $staged = Join-Path $scratch 'content'
             Assert-M1Module $staged
             [IO.Directory]::Move($staged, $target)
@@ -173,7 +176,7 @@ function Initialize-M1Module {
         }
     }
     Assert-M1Module $target
-    Write-Host 'Verified M1 v0.4.0. Building a local app BIN for M1 V1.1 only. No device will be flashed.'
+    Write-Host 'Verified M1 v0.6.0. Building a local app BIN for M1 V1.1 only. No device will be flashed.'
 }
 
 Assert-WorkshopPath $PSCommandPath
@@ -217,7 +220,7 @@ List existing work with & .\start.ps1 run tools/creator.py list before creating 
 Check the requested file with & .\start.ps1 run tools/creator.py check ideas/my-play.c or test if it has cases.
 Preview with & .\start.ps1 run workbuddy.py ideas/my-play.c, using the actual URL printed by this process.
 Check services with & .\start.ps1 run tools/creator.py capabilities. Services are for desktop preview only.
-When asked for a BIN, use & .\start.ps1 bin ideas/my-play.c or & .\start.ps1 bin examples/original/stopwatch.c.
+For a BIN, verify board, panel, layout and Launcher. Both TN and IPS exist on 1.2.0. Use & .\start.ps1 bin ideas/my-play.c --hardware <id>.
 For a play.c error, use the first reported line to fix a copy and retest. Keep compiler checks enabled.
 The BIN is a local app for M1 V1.1 only. Do not flash it. Resume existing work and keep it local.
 '@
@@ -346,7 +349,7 @@ if ($action -eq 'bin') {
     Assert-WorkshopPath $probe
     if (![IO.File]::Exists($probe)) { throw 'Run .\start.ps1 setup before bin.' }
     Initialize-M1Module
-    $forward = @('run', 'm1-v0.4.0/tools/workshop_bin.py', $source)
+    $forward = @('run', 'm1-v0.6.0/tools/workshop_bin.py', $source, '--hardware', $forward[3])
 }
 $sessionPaths = @{
     AICOOKIE_ENTRY = [IO.Path]::GetFileNameWithoutExtension($PSCommandPath)

@@ -109,6 +109,15 @@ class Targets(unittest.TestCase):
         put(self.kit / "partitions.csv", b"factory,app,factory,,8M,\n")
         self.assertEqual(kit.check("kit")["status"], "INCOMPATIBLE")
 
+    def test_leftover_external_kit_cannot_silently_select_old_pins(self):
+        self.install_kit()
+        os.environ["M1_KIT"] = str(self.kit)
+        with patch.object(flow, "resolve_idf", return_value=([], {"IDF_PATH": "stub"})):
+            data = json.loads(self.run_cli("build", "--source", self.source, code=2))
+        self.assertEqual(data["checks"]["kit"]["status"], "INCOMPATIBLE")
+        self.assertIn("M1_KIT", data["checks"]["kit"]["detail"])
+        self.assertFalse(self.out.exists())
+
     def test_build_without_panel_and_preserve_artifact_when_preview_missing(self):
         self.install_kit()
         stub_env = {"IDF_PATH": "test-only"}

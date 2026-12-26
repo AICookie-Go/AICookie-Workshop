@@ -9,7 +9,11 @@ else
     args+=(--preview)
     if [[ ${M1_REUSE_TAB:-0} != 1 ]]; then args+=(--open); fi
 fi
-[[ $# = 2 ]] || { echo 'Usage: create.sh [--build-only] --source play.c OR create.sh "TITLE" "0011011010100101"' >&2; exit 2; }
+if [[ $# = 4 && $1 == --source && $3 == --hardware ]]; then
+    args+=(--hardware "$4")
+    set -- "$1" "$2"
+fi
+[[ $# = 2 ]] || { echo 'Usage: create.sh [--build-only] --source play.c --hardware ID OR create.sh "TITLE" "0011011010100101"' >&2; exit 2; }
 if [[ "$1" == --source ]]; then
     args+=(--source "$2")
 else

@@ -1,6 +1,6 @@
 # 从这里接手创作者仓库
 
-**工作坊入口 [v0.5.0](v0.5.0.md)**　·　[模块版本](MODULES.md)　·　[配套活动包 v0.2.0](v0.2.0.md)　·　[长期目标与仓库分工](GOAL.md)　·　[版本计划](PLAN.md)　·　[工作记录](WORKLOG.md)　·　[回到创作](../README.md)
+**工作坊入口 [v0.6.0](v0.6.0.md)**　·　[模块版本](MODULES.md)　·　[配套活动包 v0.2.0](v0.2.0.md)　·　[长期目标与仓库分工](GOAL.md)　·　[版本计划](PLAN.md)　·　[工作记录](WORKLOG.md)　·　[回到创作](../README.md)
 
 给后续维护者和 AI 助手。换会话或上下文压缩后，从本页恢复。只创作个人作品时，直接按[创作入口](../README.md#我从哪里开始)继续。
 
@@ -8,12 +8,12 @@
 
 | 项目 | 本次交接 |
 | --- | --- |
-| 目前做到哪里 | [v0.5.0](v0.5.0.md) 入口自动获取试玩模块，保留 v0.2.0 基础环境和 v0.4.0 M1 构建包 |
-| 唯一在推进的目标 | [电脑联网与小存档](PLAN.md#电脑联网与小存档) · 在已有活动目录接着创作和试玩，保留原有离线作品及出包入口 |
-| 下一步 | Windows x64 原生验证首次安装、旧目录升级、同开秒表与天气并核对两个窗口 |
-| 怎么算通过 | 同一入口完成三项验证，复用时不重复下载，两个网址各自返回对应作品 |
-| 阻塞与可继续项 | Windows 原生、公开下载与真机分别验收。服务作品仅限电脑试玩。见[模块版本](MODULES.md) |
-| 本轮不做 | 不换活动包，不增加 M1 服务，不自动上传、发布或刷机。后续上游改动等 Demoday 合并确认后再评估 |
+| 目前做到哪里 | [v0.6.0](v0.6.0.md) 提供四种 M1 屏驱与分区组合。沿用 v0.2.0 活动包、v0.5.0 试玩包。新安装与旧作分别见 [START](../START.md) 和[原作升级](../M1-BUILD.md) |
+| 唯一在推进的目标 | [按实物选择屏驱](PLAN.md#按实物选择屏驱)，旧作用原源码重编，保留旧模块与报告 |
+| 下一步 | 在已确认 IPS 的 1.2.1 与原 TN 机上分别验证同一份原作，另测 Windows x64 和在线安装 |
+| 怎么算通过 | 原作摘要不变，报告的硬件、屏参、分区与实际目标一致，实屏亮度、色序、按键、声音和双键返回逐项记录 |
+| 阻塞与可继续项 | 1.2.0 同号有两种屏。若不明，先核对装机记录与分区，仍可在电脑试玩 |
+| 本轮不做 | 不更新个人作品或设备，不复用旧 TN 镜像，不将电脑联网和存档部署到掌机 |
 
 ## 换会话怎样恢复
 
@@ -36,6 +36,7 @@
 
 | 版本 | 改了什么 | 取得同一版 |
 | --- | --- | --- |
+| [v0.6.0](v0.6.0.md) · 2026-12-26 | 按主板、屏和分区重建独立应用，保护原作 | [源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.6.0) · [出包模块及离线增量](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.6.0) |
 | [v0.5.0](v0.5.0.md) · 2026-12-25 | 活动目录内自动准备试玩模块与多作品预览 | [目标源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.5.0) · [模块对照](MODULES.md) |
 | [v0.4.0](v0.4.0.md) · 2026-12-24 | 按需取得 M1 构建包，从单文件源码生成 V1.1 应用候选 | [目标源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.4.0) · [M1 构建包](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0) · [配套关系](MODULES.md) |
 | [v0.3.0](v0.3.0.md) · 2026-12-24 | 先打开空白活动目录，WorkBuddy 按平台取包、校验并在原目录续改 | [入口说明](../START.md) · [目标源码标签](https://github.com/AICookie-Go/AICookie-Workshop/tree/v0.3.0) · [配套活动包](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) |
@@ -46,7 +47,7 @@
 
 ## 查看和切换版本
 
-- 入口版本查仓库 [VERSION](VERSION)。在活动根目录执行 `bash start.sh run tools/creator.py version` 或 `& .\start.ps1 run tools/creator.py version` 查询的是解压后的工具链版本。v0.3.0 和 v0.4.0 入口配套的基础工具链均预期显示 0.2.0。v0.5.0 查询返回新版工具版本，基础环境仍为 v0.2.0。实际 M1 构建模块另查本次报告。
+- 入口版本查仓库 [VERSION](VERSION)。在活动根目录执行 `bash start.sh run tools/creator.py version` 或 `& .\start.ps1 run tools/creator.py version` 查询的是解压后的工具链版本。v0.3.0 和 v0.4.0 入口配套的基础工具链均预期显示 0.2.0。v0.5.0 和 v0.6.0 入口的试玩查询均返回 0.5.0，基础环境仍为 v0.2.0。实际 M1 构建模块另查本次报告。
 - 要复现问题，另记 `git rev-parse HEAD`、本地改动或 ZIP 摘要。`main` 会继续前进，活动和复测请用指定标签。
 - 升级或回到旧版时，先[备份个人作品](../docs/development/project-handoff.md)，在新文件夹解压目标版本，复制一份作品验证。保留原目录。仓库 ZIP 不含你的 `ideas/`。
 

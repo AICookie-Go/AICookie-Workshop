@@ -28,7 +28,7 @@ description: 线下首次安装或复用 S3 Lite，分别确认最小程序编�
 
 续改时留在活动根目录，用 `bash start.sh run tools/creator.py list` 或 `& .\start.ps1 run tools/creator.py list` 查找作品。脚本的参数路径从工程内部计算。旧版独立解压的工程仍可在原工程根目录使用 `bash tools/workshop.sh` 或 `& .\tools\workshop.ps1` 加 `setup`、`doctor` 或 `run …`，不迁移、不覆盖。
 
-S3 编译验证不包含 M1 板级 SDK、实际作品、固件预览或设备测试。v0.4.0 入口在首次 `bin` 时才取 M1 构建包，优先复用活动目录的 `AICookie-M1-v0.4.0.zip`。出包另走[构建与测试](../../docs/development/engineering/build-and-test.md#生成独立应用)。
+S3 编译验证不包含 M1 板级 SDK、实际作品、固件预览或设备测试。v0.6.0 入口在首次 `bin` 时才取 M1 构建包，优先复用活动目录的 `AICookie-M1-v0.6.0.zip`。出包另走[构建与测试](../../docs/development/engineering/build-and-test.md#生成独立应用)。
 
 ## 仅处理当前目标
 

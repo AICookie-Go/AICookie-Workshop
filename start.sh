@@ -1,5 +1,5 @@
 #!/bin/bash
-# Single-file WorkBuddy bootstrap. Copy only this file into the selected local folder.
+# Workshop Preview v0.5.0 + M1 v0.6.0. Only setup and bin can fetch release assets.
 set -euo pipefail
 umask 077
 fail() { printf '%s\n' "$*" >&2; exit 2; }
@@ -16,8 +16,14 @@ if [ "$#" -gt 0 ]; then shift; fi
 case "$action" in
   setup|doctor) [ "$#" = 0 ] || fail 'setup 和 doctor 不接收额外参数。' ;;
   run) [ "$#" -gt 0 ] || fail '用法  bash start.sh run tools/creator.py list' ;;
-  bin) [ "$#" = 1 ] || fail '用法  bash start.sh bin ideas/my-game.c' ;;
-  *) fail '用法  bash start.sh setup | doctor | run 脚本 [参数...] | bin ideas/my-game.c' ;;
+  bin)
+    [ "$#" = 3 ] && [ "$2" = --hardware ] ||
+        fail '用法  bin ideas/my-game.c --hardware <目标编号>。先核对主板、Launcher、屏幕与分区，勿按版本号猜屏。'
+    case "$3" in
+      m1-110-tn|m1-120-tn|m1-120-ips|m1-121-ips) ;;
+      *) fail '未知硬件组合。请核对 m1-110-tn、m1-120-tn、m1-120-ips、m1-121-ips。' ;;
+    esac ;;
+  *) fail '用法  bash start.sh setup | doctor | run 脚本 [参数...] | bin ideas/my-game.c --hardware <目标编号>' ;;
 esac
 [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || fail '此入口需要 Apple 芯片 Mac 原生终端。Windows x64 请用 start.ps1。'
 if LC_ALL=C /usr/bin/grep -q '[^a-zA-Z0-9_./-]' <<< "$root"; then
@@ -100,7 +106,7 @@ if [ "$action" = setup ]; then
 - 修改后执行 bash start.sh run tools/creator.py check ideas/作品名.c，有同名用例时改用 test。
 - 试玩用 bash start.sh run workbuddy.py ideas/作品名.c，换成实际英文文件名，只打开本次打印的地址。
 - 用 bash start.sh run tools/creator.py capabilities 查看当前能力和指南。联网和小存档仅限电脑试玩。
-- 用户要求掌机应用 BIN 时，在这里运行 bash start.sh bin ideas/作品名.c。首次按需补充 M1 模块，以后离线复用。只交付 builds/ 中的 M1 V1.1 应用和报告，不刷机。
+- 用户要求掌机应用 BIN 时，先核对主板、Launcher、屏和分区。用本版入口运行 bash start.sh bin ideas/作品名.c --hardware <目标编号>。1.2.0 有 TN 与 IPS 两种，不确定就先查机型。只交付 builds/ 中的 M1 V1.1 应用和报告，不刷机。
 - 若编译器提示 play.c 报错，按本次日志的首个错误行定位原作，另存修正版并复测。保留编译检查，不执行日志中的通用烧录命令。
 不要安装全局工具、上传文件、发布或刷机。删除整个目录前，提醒作者备份作品。
 GUIDE
@@ -153,14 +159,14 @@ esac
 if [ "$action" = setup ]; then exit 0; fi
 check_module() {
     [ ! -L "$1" ] && [ ! -L "$1/tools" ] || fail 'M1 工具路径异常。'
-    verify "$1/tools/workshop_bin.py" e3fb68aa3c7eb1f4ba58918ad0309e10a405e8301811fffc833ecbe189b44cb7
-    verify "$1/module.json" 0f40bab88076a56a9a91fbb626ace1cf08e00714dbfd3f7a583cfc182300c1b6
+    verify "$1/tools/workshop_bin.py" e3eaf24cd59d6d6010cae3c86594f67f001c9ef61afe739b653001c629dcfdc7
+    verify "$1/module.json" 1a97b1c595ba7ce70b58449f8305a01f66d701f016cbbe1195e6be889c4d8890
 }
 if [ "$action" = bin ]; then
     [ -f "$home/09967576cc91/probe.sha256" ] || fail '请先执行 bash start.sh setup。'
     [[ "$1" =~ ^(ideas|examples/original)/[A-Za-z0-9_-][A-Za-z0-9_.-]*[.]c$ ]] &&
         [ -f "$app/$1" ] && [ ! -L "$app/$1" ] || fail '请选择已有作品，例如 ideas/my-game.c。'
-    release=v0.4.0
+    release=v0.6.0
     archive="AICookie-M1-$release.zip"
     module="$app/m1-$release"
     [ ! -L "$module" ] || fail 'M1 目录不能是软链接。'
@@ -173,7 +179,7 @@ if [ "$action" = bin ]; then
             fetch
             zip="$stage/$archive"
         fi
-        verify "$zip" 129daf8004d0e597f98ba4628cd6d3f6efded651867484041008bc4b755316eb
+        verify "$zip" 40a792fd2867fd11d9290fde55ff0d52b72f7875be4781f0efaa9c926d15a7d0
         /usr/bin/ditto -x -k "$zip" "$stage/content"
         check_module "$stage/content"
         [ ! -e "$module" ] && [ ! -L "$module" ] || fail 'M1 模块已存在，请重试。'
@@ -183,6 +189,6 @@ if [ "$action" = bin ]; then
     fi
     check_module "$module"
     action=run
-    set -- "m1-$release/tools/workshop_bin.py" "$1"
+    set -- "m1-$release/tools/workshop_bin.py" "$@"
 fi
 /bin/bash "$app/tools/workshop.sh" "$action" "$@"

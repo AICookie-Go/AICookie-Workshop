@@ -9,8 +9,10 @@
 单文件作品使用 [play.h](../../../tools/m1_play/open/play.h)，初始化、读键、显示和退出由 [M1 入口](../../../tools/m1_play/open/game0_main.c) 统一处理。在仓库根目录编译一个现有示例即可检查组件是否与作品一起链接。
 
 ```sh
-python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c
+python3 tools/m1_play/flow.py build --hardware m1-121-ips --source examples/original/stopwatch.c
 ```
+
+上例为 1.2.1 IPS。其他目标先查[选包表](../README.md#选包表)。在原生工程中给编译本组件的 CMake 目标定义且只定义一个宏，IPS 用 `AICOOKIE_LCD_JD9853_IPS=1`，TN 用 `AICOOKIE_LCD_JD9853_TN=1`。只给应用 main 定义不会传到独立组件。
 
 开发多文件应用时可参照 [组件依赖](CMakeLists.txt)、[默认配置](../game0/sdkconfig.defaults)和[四槽布局](../partitions.csv)。沿用同一套初始化和返回顺序。应用不改电源自锁、分区布局或其他作品的数据。
 

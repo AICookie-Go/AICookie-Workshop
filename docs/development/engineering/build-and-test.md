@@ -4,42 +4,42 @@
 
 已有作品源码，想得到 Launcher 可用的独立应用候选时，从这里开始。只预览现成镜像请直接看[已有 BIN](simulator-testing.md#预览已有-bin)。仅做电脑试玩请回到[作品验证](../behavior-tests.md)。
 
-**首次出包、换机或缺工具**　先看[固件环境准备](environment-setup.md#先检查现有环境)。已用过 v0.3.0 或 v0.4.0 的作者请按[升级说明](environment-setup.md#旧版工程如何升级)另存新版入口，命令中的脚本名换成 `start-050.sh` 或 `start-050.ps1`。沿用 v0.2.0 活动包和已有作品。
+**首次出包、换机或缺工具**　先看[固件环境准备](environment-setup.md#先检查现有环境)。已用过 v0.3.0 至 v0.5.0 的作者请按[升级说明](environment-setup.md#旧版工程如何升级)另存新版入口，命令中的脚本名换成 `start-060.sh` 或 `start-060.ps1`。沿用 v0.2.0 活动包和已有作品。
 
 ## 生成独立应用
 
-1. 确认目标为 M1 V1.1。若未指定作品，按[本地作品规则](../../../AGENTS.md#本地作品)列出作品并确认。核对已有试玩记录与源码摘要，版本已变就保留修改、说明差异。不要自动切回示例或重复试玩。
+1. 先按[设备选择表](../../../M1-BUILD.md#核对设备)核对 M1 V1.1 引脚、屏幕、Launcher 和分区。示例仅适用 1.2.1 IPS。旧作需按[原作升级步骤](../../../M1-BUILD.md#给原开发助手的提示词)备份和复核。若未指定作品，按[本地作品规则](../../../AGENTS.md#本地作品)列出作品并确认。核对已有试玩记录与源码摘要，版本已变就保留修改、说明差异。不要自动切回示例或重复试玩。
 2. 确认已完成 `setup`，对可信源码做同名测试或链接检查，再在最外层活动目录按系统选择一条命令。将 `ideas/foo.c` 换成实际作品路径，参数从 `AICookie-Workshop/` 起算。要单独验证原版秒表时可换成 `examples/original/stopwatch.c`。
 
 ```bash
-bash start.sh bin ideas/foo.c
+bash start.sh bin ideas/foo.c --hardware m1-121-ips
 ```
 
 ```powershell
-& .\start.ps1 bin ideas/foo.c
+& .\start.ps1 bin ideas/foo.c --hardware m1-121-ips
 ```
 
-首次 `bin` 优先取活动根目录的 `AICookie-M1-v0.4.0.zip`，缺少时从[工作坊 v0.4.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)下载。校验后安装到 `AICookie-Workshop/m1-v0.4.0/`，后续可离线复用。此步骤只生成本地应用，完成后直接[核对结果](#核对本次结果)。
+首次 `bin` 优先取活动根目录的 `AICookie-M1-v0.6.0.zip`，缺少时从[工作坊 v0.6.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.6.0)下载。校验后安装到 `AICookie-Workshop/m1-v0.6.0/`，后续可离线复用。此步骤只生成本地应用，完成后直接[核对结果](#核对本次结果)。
 
 **维护者使用完整环境时**，可从新版完整仓库根目录在已激活的终端执行以下命令。不要在 v0.2.0 活动包内部照抄。Windows 使用匹配的 Python。
 
 **只生成 BIN**　不要求安装固件面板、运行时或连接设备。
 
 ```sh
-python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c
+python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c --hardware m1-121-ips
 ```
 
 **用户同时要求构建和预览**　生成 BIN 成功以后才进入预览。若已执行上面的命令，直接用已有 BIN 预览，不要再编一次。
 
 ```sh
-python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c --preview --open
+python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c --hardware m1-121-ips --preview --open
 ```
 
 ## 核对本次结果
 
-工作坊入口会为每次构建单独创建目录。核对活动根目录 `builds/<本次目录>/<作品名>.bin` 和同目录的 `build-report.json`。例如 `ideas/foo.c` 对应 `foo.bin`。只交付本次命令校验通过的文件。
+工作坊入口会为每次构建单独创建目录。核对活动根目录 `builds/<本次目录>/<作品名>-<硬件编号>.bin` 和同目录的 `build-report.json`。例如 `ideas/foo.c` 对应 `foo-m1-121-ips.bin`。只交付本次命令校验通过的文件。
 
-报告中的 `board` 应匹配 M1 V1.1，`target` 为 `esp32s3`，`app_version` 为 `dev-` 加 `source_sha256` 的前 12 位。核对 `file`、`bytes`、`sha256`、`partitions_sha256` 和 `limit_bytes`。本版[构建套件](../../../sdk/m1/README.md)限制为 2,400,000 字节。应用编译通过仍需单独验证掌机体验，Windows 原生执行待验证。
+报告中的 `board` 应匹配 M1 V1.1，`target` 为 `esp32s3`，同时复核 `app_version`、`hardware`、`panel`、`lcd_init_sha256`、`launcher_reference`、`layout` 与 `partition_sector_sha256`。核对 `file`、`bytes`、`sha256`、`partitions_sha256` 和 `limit_bytes`。本版[构建套件](../../../sdk/m1/README.md)限制为 2,400,000 字节。应用编译通过仍需单独验证掌机体验，Windows 原生执行待验证。
 
 | 看到的结果 | 如何处理 |
 | --- | --- |

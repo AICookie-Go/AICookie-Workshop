@@ -30,11 +30,11 @@ class GameSdkTests(unittest.TestCase):
         self.addCleanup(self.env.stop)
 
     def test_versions_and_docs_in_source_kit(self):
-        result = kit.check("kit")
+        result = kit.check("kit", hardware="m1-121-ips")
         self.assertEqual(result["status"], "FOUND", result)
         self.assertEqual(result["source"], "repo")
         self.assertEqual(result["game_sdk_version"], versions()["game_sdk_version"])
-        self.assertEqual(kit.profile(SDK)["idf"], flow.VERSION)
+        self.assertEqual(kit.profile(SDK, "m1-121-ips")["idf"], flow.VERSION)
         modules = (ROOT / "iterations/MODULES.md").read_text(encoding="utf-8")
         for prefix, field, folder in [
              ("game-sdk", "game_sdk_version", SDK),
@@ -52,18 +52,18 @@ class GameSdkTests(unittest.TestCase):
         spec = json.loads(p.read_text())
         spec["board"] = "V1.0"
         p.write_text(json.dumps(spec))
-        self.assertEqual(kit.check("kit", copy)["status"], "INCOMPATIBLE")
+        self.assertEqual(kit.check("kit", copy, hardware="m1-121-ips")["status"], "INCOMPATIBLE")
         p.unlink()
-        self.assertEqual(kit.check("kit", copy)["status"], "MISSING")
+        self.assertEqual(kit.check("kit", copy, hardware="m1-121-ips")["status"], "MISSING")
         shutil.copyfile(SDK / p.name, p)
         table = copy / "partitions.csv"
         table.write_text(table.read_text(encoding="utf-8").replace("0x420000", "0x410000"), encoding="utf-8")
-        self.assertEqual(kit.check("kit", copy)["status"], "INCOMPATIBLE")
+        self.assertEqual(kit.check("kit", copy, hardware="m1-121-ips")["status"], "INCOMPATIBLE")
         (copy / "audio/m1_audio.c").unlink()
-        self.assertEqual(kit.check("kit", copy)["status"], "MISSING")
+        self.assertEqual(kit.check("kit", copy, hardware="m1-121-ips")["status"], "MISSING")
 
     def test_versioned_project_uses_same_source_and_local_components(self):
-        flow.generate(SDK, self.out, play_source=SOURCE)
+        flow.generate(SDK, self.out, play_source=SOURCE, hardware="m1-121-ips")
         main = self.out / "game0/main"
         data = json.loads((self.out / "level.json").read_text())
         self.assertEqual(data["source_sha256"], flow.digest(SOURCE))
@@ -80,10 +80,10 @@ class GameSdkTests(unittest.TestCase):
                 flow.confirm(self.out, "0"*64, Path("unused"))
             run.assert_not_called()
         with self.assertRaisesRegex(ValueError, "双轨"):
-            flow.generate(SDK, self.root / "legacy", "DEMO", "01"*8)
+            flow.generate(SDK, self.root / "legacy", "DEMO", "01"*8, hardware="m1-121-ips")
 
     def test_display_bytes_with_stub_lcd(self):
-        flow.generate(SDK, self.out, play_source=SOURCE)
+        flow.generate(SDK, self.out, play_source=SOURCE, hardware="m1-121-ips")
         sdk = self.out / "game_sdk"
         (self.root / "esp_heap_caps.h").write_text(
             "#include <stdlib.h>\n#define heap_caps_malloc(n,caps) malloc(n)\n"

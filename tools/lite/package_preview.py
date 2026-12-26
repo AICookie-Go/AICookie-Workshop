@@ -38,6 +38,12 @@ def assemble(out):
             raise ValueError(name)
         files[name] = path.read_bytes()
     version = files["iterations/PREVIEW_VERSION"].decode().strip()
+    # The published host ZIP includes these historical version files, but no M1 driver.
+    # Keep its fingerprint stable when only the independent M1 build module changes.
+    if version == "0.5.0":
+        files["iterations/VERSION"] = b"0.5.0\n"
+        files["sdk/m1/VERSION"] = b"0.1.0\n"
+        files["tools/m1_play/VERSION"] = b"0.2.0\n"
     files["preview-module.json"] = json.dumps(dict(upstream=UPSTREAM, version=version)).encode()
     files["__main__.py"] = (HERE / "install.py").read_bytes()
     bundle = out / f"AICookie-Preview-v{version}-release.zip"
@@ -55,7 +61,8 @@ def assemble(out):
                 handle.write(data)
     parts["PREVIEW-SHA256.txt"] = "".join(
         f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(parts.items())).encode()
-    result = out / f"Workshop-Preview-v{version}-offline.zip"
+    m1_version = (ROOT / "iterations/M1_VERSION").read_text(encoding="ascii").strip()
+    result = out / f"Workshop-Preview-v{version}-entry-m1-v{m1_version}-offline.zip"
     write_zip(result, parts)
     return result
 

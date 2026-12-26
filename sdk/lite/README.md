@@ -15,7 +15,7 @@
 
 ## 缓存与检查
 
-- v0.4.0 从活动根目录的 start 脚本启动，自动设置本次会话的 `AICOOKIE_WORKSHOP_HOME`。入口锁定 v0.2.0 活动包，内层工具报告 0.2.0 属于预期行为。
+- v0.6.0 从活动根目录的 start 脚本启动，自动设置本次会话的 `AICOOKIE_WORKSHOP_HOME`。入口锁定 v0.2.0 活动包，内层工具报告 0.2.0 属于预期行为。
 - 仅在直接使用旧版内层脚本时，环境按[清单](../../tools/lite/manifest.json)摘要分目录。Mac 默认在 `~/.aicookie/workshop/`，Windows 默认在 `%LOCALAPPDATA%\AIC\`。建议预留至少 3 GiB，工程与环境使用英文无空格短路径。默认目录不合适时，在当前终端设置 `AICOOKIE_WORKSHOP_HOME` 为工程外可写绝对路径，例如 Windows 的 `D:\AIC`。后续使用同一设置。
 - `setup` 首次核对各包 SHA-256，按锁文件离线安装，构建最小应用并验证 ESP32-S3 镜像头、各段与摘要。编译记录在环境目录的 `probe.log`。再次运行复核工具和既有镜像。每次单独跑本机 C11 测试。只改变子进程的工具路径。
 - `doctor` 不安装。只检查版本、工具、上次镜像与本机 C11。若平台、文件或校验不符，保留作品，换取完整活动包或换用新的环境目录。系统若限制脚本运行，请按组织的授权流程处理，保留安全设置。
@@ -23,9 +23,9 @@
 
 ## 给自己的作品生成 BIN
 
-原有 v0.3.0 或 v0.4.0 活动目录按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口，将下文脚本名换成 `start-050.sh` 或 `start-050.ps1`，保留 v0.2.0 工具环境和已有作品。完成 `setup` 后，在活动目录最外层执行 `bash start.sh bin ideas/foo.c` 或 `& .\start.ps1 bin ideas/foo.c`。把 `ideas/foo.c` 换成实际作品，也可用 `examples/original/stopwatch.c` 检查。
+先核对[设备选择表](../../M1-BUILD.md#核对设备)，示例仅适用于 1.2.1 IPS。原有 v0.3.0 至 v0.5.0 活动目录按 [START.md](../../START.md#已有-v030-活动文件夹) 另存新版入口，将下文脚本名换成 `start-060.sh` 或 `start-060.ps1`，保留 v0.2.0 工具环境和已有作品。完成 `setup` 后，在活动目录最外层执行 `bash start.sh bin ideas/foo.c --hardware m1-121-ips` 或 `& .\start.ps1 bin ideas/foo.c --hardware m1-121-ips`。把 `ideas/foo.c` 换成实际作品，也可用 `examples/original/stopwatch.c` 检查。
 
-首次 `bin` 优先读取启动脚本旁的 `AICookie-M1-v0.4.0.zip`，没有时从[工作坊 v0.4.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)取得。通过校验后安装到 `AICookie-Workshop/m1-v0.4.0/`，后续构建可离线复用。出包目录为 `builds/<本次独立目录>/`，取 `<作品名>.bin` 和 `build-report.json`。仅适用 M1 V1.1 用户槽，构建不刷机、不上传。Windows 原生执行和掌机体验待验。
+首次 `bin` 优先读取启动脚本旁的 `AICookie-M1-v0.6.0.zip`，没有时从[工作坊 v0.6.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.6.0)取得。通过校验后安装到 `AICookie-Workshop/m1-v0.6.0/`，后续构建可离线复用。出包目录为 `builds/<本次独立目录>/`，取 `<作品名>-<硬件编号>.bin` 和 `build-report.json`。仅适用 M1 V1.1 用户槽，构建不刷机、不上传。Windows 原生执行和掌机体验待验。
 
 ## 维护者制包
 

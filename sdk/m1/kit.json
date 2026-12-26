@@ -3,8 +3,35 @@
   "board": "WLX-TMDCJ-M1 V1.1",
   "target": "esp32s3",
   "idf": "6.0.1",
-  "launcher_reference": "1.1.0",
   "status": "integration",
   "app_limit_bytes": 2400000,
-  "partition_sector_sha256": "41265abc9fb068090bb21fac1491e497b6052d518d65665ba8b0bb9241150076"
+  "current": "m1-121-ips",
+  "profiles": {
+    "m1-121-ips": {"launcher_reference": "1.2.1", "panel": "jd9853-ips", "layout": "save-100k", "basis": "factory-20261226"},
+    "m1-120-tn":  {"launcher_reference": "1.2.0", "panel": "jd9853-tn",  "layout": "save-100k", "basis": "factory-20261224"},
+    "m1-120-ips": {"launcher_reference": "1.2.0", "panel": "jd9853-ips", "layout": "save-100k", "basis": "observed-variant"},
+    "m1-110-tn":  {"launcher_reference": "1.1.0", "panel": "jd9853-tn",  "layout": "legacy",    "basis": "legacy-10-entries"}
+  },
+  "panels": {
+    "jd9853-ips": {
+      "panel_model": "BOE GV028QVQ-N81",
+      "lcd_init_steps": 26,
+      "lcd_init_sha256": "937bf227d2b0b8ae2781e7103c6fbd203e41003cb4e0d2b63f33ca98ecb562ce"
+    },
+    "jd9853-tn": {
+      "panel_model": "IVO C028SN21",
+      "lcd_init_steps": 25,
+      "lcd_init_sha256": "a4a66e9a8354c228dfe25c735d898b1776165c9d29ad57af75a106768c6e0107"
+    }
+  },
+  "layouts": {
+    "save-100k": {
+      "partitions": "partitions.csv",
+      "partition_sector_sha256": "bb75fa782f88e3720975ee9ed4398eb4ca4368c4c6d53727614382152c914f7a"
+    },
+    "legacy": {
+      "partitions": "partitions-1.1.csv",
+      "partition_sector_sha256": "41265abc9fb068090bb21fac1491e497b6052d518d65665ba8b0bb9241150076"
+    }
+  }
 }

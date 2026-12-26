@@ -82,25 +82,21 @@ bash start.sh run workbuddy.py examples/original/stopwatch.c
 
 ## 满意后再考虑掌机
 
-继续打开原活动文件夹，告诉 WorkBuddy 要打包的作品。可以直接发下面这句话。
-
-> 请把我刚才做的点灯游戏生成 M1 V1.1 独立应用。保留原作，把这次的 BIN 和构建报告路径给我。只在电脑上完成，不上传、不刷机。
-
-如果之前用的是 v0.3.0，请助手按 [START.md](START.md#已有-v030-活动文件夹) 另存新版入口，保留原脚本、环境和个人作品。执行下表命令时，将脚本名换成 `start-050.sh` 或 `start-050.ps1`。活动包仍是 v0.2.0，入口的 capabilities 应显示 0.5.0。
+先查[设备选择表](M1-BUILD.md#核对设备)。1.2.0 有 TN 和 IPS 两种，屏幕不明时先核对。已确认 1.2.1 IPS 的原作可直接[复制旧作升级提示词](M1-BUILD.md#给原开发助手的提示词)。旧入口按 [START.md](START.md#已有-v030-活动文件夹) 另存为 `start-060.sh` 或 `start-060.ps1`，把下表脚本名改成相应名称。
 
 ### 自己生成 BIN
 
-确认 `setup` 已完成，在最外层活动文件夹按系统选一条。假如源码在 `AICookie-Workshop/ideas/foo.c`，命令里只写 `ideas/foo.c`。
+示例仅用于 1.2.1 IPS，其他组合按表替换 `--hardware` 值。确认 `setup` 已完成，在最外层活动文件夹按系统选一条。假如源码在 `AICookie-Workshop/ideas/foo.c`，命令里只写 `ideas/foo.c`。
 
 | 系统 | 生成自己作品的应用 | 用原版秒表试一次 |
 | --- | --- | --- |
-| Apple 芯片 Mac | `bash start.sh bin ideas/foo.c` | `bash start.sh bin examples/original/stopwatch.c` |
-| Windows x64 PowerShell | `& .\start.ps1 bin ideas/foo.c` | `& .\start.ps1 bin examples/original/stopwatch.c` |
+| Apple 芯片 Mac | `bash start.sh bin ideas/foo.c --hardware m1-121-ips` | `bash start.sh bin examples/original/stopwatch.c --hardware m1-121-ips` |
+| Windows x64 PowerShell | `& .\start.ps1 bin ideas/foo.c --hardware m1-121-ips` | `& .\start.ps1 bin examples/original/stopwatch.c --hardware m1-121-ips` |
 
-首次生成时，脚本先找活动目录里的 `AICookie-M1-v0.4.0.zip`。没有预放这个文件就从[工作坊发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)获取，校验后安装到 `AICookie-Workshop/m1-v0.4.0/`。后续构建可离线复用，WorkBuddy 对话仍需联网。网络不稳时见[现场备用说明](docs/offline.md)。
+首次生成时，脚本先找活动目录里的 `AICookie-M1-v0.6.0.zip`。没有预放这个文件就从[工作坊发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.6.0)获取，校验后安装到 `AICookie-Workshop/m1-v0.6.0/`。后续构建可离线复用，WorkBuddy 对话仍需联网。网络不稳时见[现场备用说明](docs/offline.md)。
 
 ### 找到这次的文件
 
-每次构建都使用 `builds/` 下的新目录。打开助手给出的本次目录，秒表对应 `stopwatch.bin`，自己的 `foo.c` 对应 `foo.bin`。把同一目录里的 `build-report.json` 一起留好，便于日后核对源码和版本。构建失败时保留原作，别把上一次的 BIN 当成这次结果。
+每次构建都使用 `builds/` 下的新目录。打开助手给出的本次目录，秒表对应 `stopwatch-m1-121-ips.bin`，自己的 `foo.c` 对应 `foo-m1-121-ips.bin`。把同一目录里的 `build-report.json` 一起留好，便于日后核对源码和版本。构建失败时保留原作，别把上一次的 BIN 当成这次结果。
 
 这里生成的是 **M1 V1.1 用户槽应用**，不适用于 M1 V1.0 或整机烧录。[预览已有 BIN](docs/development/engineering/simulator-testing.md#预览已有-bin)还需要单独的预览工具。构建不包含设备安装和公开发布。原生 Windows 与掌机实际显示、按键、音频和退出仍需验证。

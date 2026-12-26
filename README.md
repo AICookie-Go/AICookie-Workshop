@@ -1,6 +1,6 @@
 <h1 align="center">AICookie 创作机 · 线下工作坊</h1>
 
-> v0.5.0 的 `setup` 自动获取并校验[电脑试玩扩展](WORKSHOP-PREVIEW.md)。首次准备或升级时运行一次。之后复用原活动目录，打开每次试玩实际打印的网址。联网与小存档仅限电脑端。
+> **已做好的玩法要用在 1.2.1 IPS 上？** 在原活动目录[把这段话发给 WorkBuddy](M1-BUILD.md#给原开发助手的提示词)。保持原玩法，重新生成与屏幕匹配的应用。1.2.0 有 TN 和 IPS 两种，先查[硬件组合](M1-BUILD.md#核对设备)。
 
 <p align="center">
   <strong>带上装好 WorkBuddy 的电脑，现场做出第一个能玩的作品。</strong><br>
@@ -22,7 +22,7 @@
 1. **新建一个活动文件夹。** 在 WorkBuddy 里打开本地空文件夹，例如 `AICookieLab`。选一个英文短路径，避免中文和空格。
 2. **[复制一句话给 WorkBuddy](#复制给-ai)。** 助手会按电脑系统取得精简包，在这个文件夹里安装，验证编译和试玩工具。首次需联网，现场可用[预先准备的完整 ZIP](docs/offline.md)。
 3. **说说你的创意。** 作品存在 `AICookie-Workshop/ideas/`，环境存在旁边的 `.aicookie/`。以后打开同一个活动文件夹，可以改原作或创作第二个游戏。
-4. **想带到掌机上时**，告诉助手“请把刚才的作品生成 M1 V1.1 应用 BIN，告诉我文件在哪里”。[生成应用](#从电脑到掌机)只在电脑上完成，不上传、不刷机。
+4. **想带到掌机上时**，告诉助手“请先核对我的主板、Launcher、屏幕和分区，再把刚才的作品生成 M1 应用 BIN，告诉我文件在哪里”。[生成应用](#从电脑到掌机)只在电脑上完成，不上传、不刷机。
 
 [启动指引](START.md) · [活动包下载](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.2.0) · [WorkBuddy 教程](WORKBUDDY.md)
 
@@ -40,7 +40,7 @@
 | 在自己的掌机上使用，或分享作品 | [安装与发布条件](docs/platform/README.md) · [真机验收](docs/development/release/交付与验收.md) |
 | 扩展原生工程或贡献经验 | [架构](docs/architecture.md) · [组件](components/README.md) · [贡献指南](.github/CONTRIBUTING.md) |
 
-> [工作坊入口 v0.5.0](iterations/v0.5.0.md) 沿用 [v0.2.0 活动包](iterations/v0.2.0.md)，首次生成 BIN 时再取 M1 套件。已用 [v0.4.0](iterations/v0.4.0.md) 或 [v0.3.0](iterations/v0.3.0.md) 的作者，请保留原文件夹，按 [START.md](START.md#已有-v030-活动文件夹) 另存新版入口。Windows x64 原生运行和 M1 V1.1 真机效果待验证。
+> [工作坊入口 v0.6.0](iterations/v0.6.0.md) 沿用 [v0.2.0 活动包](iterations/v0.2.0.md)，电脑试玩模块为 v0.5.0。首次生成 BIN 时再取 M1 v0.6.0 套件。已用 [v0.5.0](iterations/v0.5.0.md)、[v0.4.0](iterations/v0.4.0.md) 或 [v0.3.0](iterations/v0.3.0.md) 的作者，请保留原文件夹，按 [START.md](START.md#已有-v030-活动文件夹) 另存新版入口。Windows x64 原生运行和 M1 V1.1 真机效果待验证。
 
 ## 复制给 AI
 
@@ -100,14 +100,14 @@ M1 面向 ESP32-S3，320 × 240 横屏，使用方向键和实体按键。硬件
 
 ## 从电脑到掌机
 
-先在原活动文件夹告诉助手想打包哪一件作品。比如“把我的心算十秒游戏生成 M1 V1.1 应用，只交付 BIN 和构建报告。”助手会在最外层调用启动脚本，无需换仓库或自行配置驱动。已有 v0.3.0 或 v0.4.0 工程请将下表的脚本名换成按上文另存的 `start-050.sh` 或 `start-050.ps1`。
+以下仅示范已核对的 1.2.1 IPS，其他屏或版本按[设备选择表](M1-BUILD.md#核对设备)替换 `--hardware`。先在原活动文件夹告诉助手想打包哪一件作品。比如“请用心算十秒的原源码，为 1.2.1 IPS 生成 M1 应用，只交付 BIN 和构建报告。”助手会在最外层调用启动脚本，无需换仓库或自行配置驱动。已有 v0.3.0 至 v0.5.0 工程请将下表的脚本名换成按上文另存的 `start-060.sh` 或 `start-060.ps1`。
 
 | 在活动目录执行 | 自己的作品，按实际文件名替换 | 原版秒表 |
 | --- | --- | --- |
-| Mac（Apple 芯片） | `bash start.sh bin ideas/foo.c` | `bash start.sh bin examples/original/stopwatch.c` |
-| Windows x64（PowerShell） | `& .\start.ps1 bin ideas/foo.c` | `& .\start.ps1 bin examples/original/stopwatch.c` |
+| Mac（Apple 芯片） | `bash start.sh bin ideas/foo.c --hardware m1-121-ips` | `bash start.sh bin examples/original/stopwatch.c --hardware m1-121-ips` |
+| Windows x64（PowerShell） | `& .\start.ps1 bin ideas/foo.c --hardware m1-121-ips` | `& .\start.ps1 bin examples/original/stopwatch.c --hardware m1-121-ips` |
 
-首次 `bin` 优先使用启动脚本旁的 `AICookie-M1-v0.4.0.zip`，没有时从[本仓库 v0.4.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.4.0)下载。校验后安装到 `AICookie-Workshop/m1-v0.4.0/`，以后可离线复用。构建成功后打开 `builds/` 下本次新建的目录，找到 `foo.bin` 或 `stopwatch.bin` 及 `build-report.json`。
+首次 `bin` 优先使用启动脚本旁的 `AICookie-M1-v0.6.0.zip`，没有时从[本仓库 v0.6.0 发布页](https://github.com/AICookie-Go/AICookie-Workshop/releases/tag/v0.6.0)下载。校验后安装到 `AICookie-Workshop/m1-v0.6.0/`，以后可离线复用。构建成功后打开 `builds/` 下本次新建的目录，找到 `foo-m1-121-ips.bin` 或 `stopwatch-m1-121-ips.bin` 及 `build-report.json`。
 
 | 目标 | 这一步能拿到什么 |
 | --- | --- |

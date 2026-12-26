@@ -1,8 +1,10 @@
 # M1 构建工具
 
-[模块版本 v0.2.0](VERSION) · [组合记录](../../iterations/MODULES.md) · [单文件入口](open/README.md) · [板级 SDK](../../sdk/m1/README.md)
+[模块版本 v0.3.0](VERSION) · [组合记录](../../iterations/MODULES.md) · [单文件入口](open/README.md) · [板级 SDK](../../sdk/m1/README.md)
 
-在 WorkBuddy 活动文件夹里，请直接按 [START.md](../../START.md) 用 `bash start.sh bin ideas/my-game.c` 或 `& .\start.ps1 bin ideas/my-game.c`，自动使用本地精简环境。下方源码命令供维护者使用。
+按[设备选择表](../../M1-BUILD.md#核对设备)核对主板引脚、Launcher、屏和分区。下例仅用于 1.2.1 IPS。
+
+在 WorkBuddy 活动文件夹里，请直接按 [START.md](../../START.md) 用 `bash start.sh bin ideas/my-game.c --hardware m1-121-ips` 或 `& .\start.ps1 bin ideas/my-game.c --hardware m1-121-ips`，自动使用本地精简环境。下方源码命令供维护者使用。
 
 默认支持 WLX-TMDCJ-M1 V1.1。使用 ESP-IDF 6.0.1 和随仓 Game SDK 编译独立应用，不需要设备或面板。V1.0 不能混用。
 
@@ -21,7 +23,7 @@
 
 ## 按目标准备环境
 
-单文件出包依赖已随仓提供，固件预览工具另行提供。维护者明确需要同时诊断两组依赖时使用 `python3 tools/m1_play/flow.py doctor`。若只为完成一次出包或一次预览，按下方对应目标分开检查。检查缺项返回 2，请看各项的 `status`、`detail` 和 `next`。
+单文件出包依赖已随仓提供，固件预览工具另行提供。维护者明确需要同时诊断两组依赖时使用 `python3 tools/m1_play/flow.py doctor --hardware m1-121-ips`。若只为完成一次出包或一次预览，按下方对应目标分开检查。检查缺项返回 2，请看各项的 `status`、`detail` 和 `next`。
 
 ## 三种用法
 
@@ -30,11 +32,11 @@
 在仓库根目录执行。输出的项目目录含 `build-report.json`，其中 `file` 指向生成的独立应用。
 
 ```sh
-python3 tools/m1_play/flow.py doctor --target build
-python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c
+python3 tools/m1_play/flow.py doctor --target build --hardware m1-121-ips
+python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c --hardware m1-121-ips
 ```
 
-首次检查使用 `python3 tools/m1_play/flow.py doctor --target build`。已有环境直接[生成应用并核对报告](../../docs/development/engineering/build-and-test.md#生成独立应用)。
+首次检查使用 `python3 tools/m1_play/flow.py doctor --target build --hardware m1-121-ips`。已有环境直接[生成应用并核对报告](../../docs/development/engineering/build-and-test.md#生成独立应用)。
 
 ### 预览已有 BIN
 
@@ -44,7 +46,7 @@ python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c
 
 按[组合任务](../../docs/development/engineering/build-and-test.md#生成独立应用)出包后启动面板。默认工程放在用户目录 `.aicookie/plays/` 下。每次生成独立目录，保持原 SDK 和作品不变。预览失败时先保留原应用。
 
-旧命令 `bash tools/m1_play/create.sh --source "$PWD/ideas/light-box.c"` 仍为组合任务。可在 `--source` 前加 `--build-only`。只有指定原双轨飞行示例时才用 `bash tools/m1_play/create.sh "COOKIE DODGE" "0011011010100101"`，需提供外部配套完整版 SDK，另需原工程的 profile、启动、电池、配置、存储、IMU 和日志接口。
+命令 `bash tools/m1_play/create.sh --source "$PWD/ideas/light-box.c" --hardware m1-121-ips` 仍为组合任务。可在 `--source` 前加 `--build-only`。只有指定原双轨飞行示例时才用 `bash tools/m1_play/create.sh "COOKIE DODGE" "0011011010100101"`，需提供外部配套完整版 SDK，另需原工程的 profile、启动、电池、配置、存储、IMU 和日志接口。
 
 <details>
 <summary>维护者调试时如何覆盖位置</summary>

@@ -85,8 +85,8 @@ def require_files(root, files):
         raise FileNotFoundError("缺少或文件为空 " + "、".join(missing))
 
 
-def profile(path):
-    """Missing metadata on the built-in kit must never select the old GPIO adapter."""
+def manifest(path):
+    """Read the board contract. A partial bundled SDK cannot become a legacy kit."""
     if path.resolve() != BUNDLED and not (path / "kit.json").exists() and not (path / "audio/m1_audio.h").exists():
         return None
     require_files(path, ["VERSION", "kit.json", "game0/sdkconfig.defaults",
@@ -94,21 +94,83 @@ def profile(path):
     for component in ("game_display", "game_keys", "launcher_lcd", "launcher_battery",
                       "launcher_boot", "launcher_eeprom"):
         require_files(path / "game_sdk", [component + ".c", component + ".h"])
-    require_files(path / "game_sdk", ["launcher_config.h"])
+    require_files(path / "game_sdk", ["launcher_config.h", "jd9853_ips.h", "jd9853_tn.h"])
     spec = json.loads((path / "kit.json").read_text(encoding="utf-8"))
     if (not isinstance(spec, dict) or spec.get("adapter") != "m1-v11"
             or spec.get("board") != "WLX-TMDCJ-M1 V1.1" or spec.get("target") != "esp32s3"
             or spec.get("idf") != "6.0.1" or spec.get("status") != "integration"
-            or spec.get("app_limit_bytes") != 2400000 or not spec.get("launcher_reference")
-            or not re.fullmatch("[0-9a-f]{64}", str(spec.get("partition_sector_sha256", "")))):
+            or spec.get("app_limit_bytes") != 2400000
+            or not all(isinstance(spec.get(k), dict) for k in ("profiles", "panels", "layouts"))
+            or not isinstance(spec.get("current"), str) or spec["current"] not in spec["profiles"]):
         raise ValueError("不兼容的 M1 V1.1 套件清单，检查 kit.json 和工具版本")
     version = (path / "VERSION").read_text(encoding="ascii").strip()
-    if not re.fullmatch(r"0\.1\.\d+", version):
-        raise ValueError("此适配器需要 Game SDK 0.1.x")
+    if not re.fullmatch(r"0\.2\.\d+", version):
+        raise ValueError("此适配器需要 Game SDK 0.2.x")
     return spec
 
 
-def inspect(name, path):
+def profile(path, hardware=None):
+    spec = manifest(path)
+    if spec is None:
+        if hardware is not None:
+            raise ValueError("外接旧套件不支持 --hardware，请核对 --kit 和 M1_KIT")
+        return None
+    if hardware not in spec["profiles"]:
+        raise ValueError("请核实主板、屏型和分区后指定 --hardware，支持 " + " / ".join(spec["profiles"]))
+    try:
+        item = spec["profiles"][hardware]
+        panel = item["panel"]
+        layout = item["layout"]
+        lcd = spec["panels"][panel]
+        table = spec["layouts"][layout]
+        version = item["launcher_reference"]
+        # Scope this adapter to reviewed JD9853 controllers and the two known layouts.
+        if (panel not in ("jd9853-tn", "jd9853-ips")
+                or not re.fullmatch(r"\d\.\d\.\d", version)
+                or hardware != "m1-" + version.replace(".", "") + "-" + panel.split("-")[1]
+                or layout not in ("legacy", "save-100k")
+                or (item["basis"] == "legacy-10-entries") != (layout == "legacy")
+                or table["partitions"] != ("partitions-1.1.csv" if layout == "legacy" else "partitions.csv")
+                or not re.fullmatch("[0-9a-f]{64}", table["partition_sector_sha256"])
+                or not re.fullmatch("[0-9a-f]{64}", lcd["lcd_init_sha256"])
+                or not isinstance(lcd["lcd_init_steps"], int) or not 1 <= lcd["lcd_init_steps"] <= 128
+                or not lcd["panel_model"] or not item["basis"]):
+            raise ValueError("M1 硬件配置与屏型或分区不符")
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError("M1 硬件清单字段不完整") from exc
+    return dict(spec, hardware=hardware, panel=panel, layout=layout, basis=item["basis"],
+                launcher_reference=version, panel_model=lcd["panel_model"],
+                lcd_init_sha256=lcd["lcd_init_sha256"], lcd_init_steps=lcd["lcd_init_steps"],
+                partitions=table["partitions"], partition_sector_sha256=table["partition_sector_sha256"])
+
+
+def check_layout(path, layout):
+    """Reject misplaced saves before building. After compilation check the full sector digest."""
+    with path.open(encoding="utf-8-sig") as f:
+        rows = [[v.strip() for v in r] for r in csv.reader(f)
+                if r and r[0].strip() and not r[0].lstrip().startswith("#")]
+    save = 0x19000 if layout == "save-100k" else 0
+    if len(rows) != (14 if save else 10) or len({r[0] for r in rows}) != len(rows):
+        raise ValueError("M1 分区数量或名称不匹配")
+    expected = []
+    for i in range(4):
+        address = 0x420000 + i * 0x2F0000
+        size = 0x2F0000 - save
+        expected.append((f"game_{i}", "app", f"ota_{i}", address, size))
+        if save:
+            expected.append((f"save_{i}", "data", "0x40", address + size, save))
+    actual = [(r[0], r[1], r[2], int(r[3], 0), int(r[4], 0)) for r in rows
+              if len(r) >= 5 and r[0].startswith(("game_", "save_"))]
+    if actual != expected:
+        raise ValueError("M1 应用与存档布局不匹配")
+
+
+def describe(spec):
+    return {k: spec[k] for k in ("hardware", "board", "adapter", "launcher_reference", "basis",
+                                 "panel", "panel_model", "lcd_init_steps", "lcd_init_sha256", "layout")}
+
+
+def inspect(name, path, hardware=None):
     if name == "panel":
         require_files(path.parent, (path.name,))
         # The reference panel imports these files even in browser-only mode.
@@ -130,29 +192,25 @@ def inspect(name, path):
     check_headers(sdk, HEADERS)
     if not any(nonempty(path / "game0" / name) for name in ("sdkconfig.defaults", "sdkconfig")):
         raise FileNotFoundError("game0 缺少 sdkconfig.defaults 或 sdkconfig")
-    require_files(path, ["partitions.csv"])
-    slot_limit(path / "partitions.csv")
-    spec = profile(path)
+    spec = profile(path, hardware)
+    table = spec["partitions"] if spec else "partitions.csv"
+    require_files(path, [table])
+    slot_limit(path / table)
     if spec:
-        with (path / "partitions.csv").open(encoding="utf-8-sig") as f:
-            rows = {r[0].strip(): r for r in csv.reader(f) if len(r) >= 5}
-        for i in range(4):
-            slot = rows["game_" + str(i)]
-            if (int(slot[3], 0), int(slot[4], 0)) != (0x420000 + i * 0x2F0000, 0x2F0000):
-                raise ValueError("M1 V1.1 四槽布局不匹配")
+        check_layout(path / table, spec["layout"])
     return spec
 
 
-def check(name, override=None):
+def check(name, override=None, hardware=None):
     result = {"source": "cli" if override else "env" if os.environ.get("M1_" + name.upper()) else "repo"}
     try:
         path = locate(name, override)
         result["path"] = str(path)
-        spec = inspect(name, path)
+        spec = inspect(name, path, hardware)
         if spec:
-            result.update(board=spec["board"], adapter=spec["adapter"],
+            result.update(describe(spec),
                           game_sdk_version=(path / "VERSION").read_text(encoding="ascii").strip(),
-                          launcher_reference=spec["launcher_reference"], stage=spec["status"])
+                          stage=spec["status"], partition_sector_sha256=spec["partition_sector_sha256"])
         return dict(result, status="FOUND")
     except FileNotFoundError as exc:
         hint = ("请在新目录解压完整同版套件，保留原作品。预览工具单独提供，见 sdk/README.md。"

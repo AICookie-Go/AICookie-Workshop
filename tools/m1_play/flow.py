@@ -34,8 +34,8 @@ def level(title, chart):
     return f'#define PLAY_TITLE "{title}"\n#define PLAY_CHART "{chart}"\n'
 
 
-def generate(kit, out, title=None, chart=None, play_source=None):
-    profile = kits.profile(kit)
+def generate(kit, out, title=None, chart=None, play_source=None, hardware=None):
+    profile = kits.profile(kit, hardware)
     if play_source is None:
         if profile:
             raise ValueError("联调版 Game SDK 支持 --source。旧双轨飞行 --title 需要外接配套完整版 SDK。")
@@ -52,7 +52,13 @@ def generate(kit, out, title=None, chart=None, play_source=None):
         raise ValueError("Keep generated projects and backups outside the repository")
     out.mkdir(mode=0o700, parents=True)
     shutil.copytree(kit / "game_sdk", out / "game_sdk", ignore=shutil.ignore_patterns(".git", "build"))
-    shutil.copyfile(kit / "partitions.csv", out / "partitions.csv")
+    table = profile["partitions"] if profile else "partitions.csv"
+    shutil.copyfile(kit / table, out / "partitions.csv")
+    if profile:
+        # This macro belongs to the SDK component that actually compiles the driver.
+        define = "AICOOKIE_LCD_" + profile["panel"].upper().replace("-", "_")
+        with (out / "game_sdk/CMakeLists.txt").open("a", encoding="utf-8") as f:
+            f.write("\ntarget_compile_definitions(${COMPONENT_LIB} PRIVATE " + define + "=1)\n")
     (out / "game0").mkdir()
     files = ("sdkconfig.defaults",) if profile else ("sdkconfig", "sdkconfig.defaults", "dependencies.lock")
     for filename in files:
@@ -79,8 +85,7 @@ def generate(kit, out, title=None, chart=None, play_source=None):
             shutil.copytree(kit / "audio", out / "game0/components/m1_audio")
             extra = " m1_audio"
             definitions = 'target_compile_definitions(${COMPONENT_LIB} PRIVATE AICOOKIE_M1_V11=1)\n'
-            metadata.update(versions(kit), board=profile["board"], launcher_reference=profile["launcher_reference"],
-                            adapter=profile["adapter"], sdk_stage=profile["status"],
+            metadata.update(versions(kit), **kits.describe(profile), sdk_stage=profile["status"],
                             app_limit_bytes=profile["app_limit_bytes"],
                             expected_partition_sha256=profile["partition_sector_sha256"])
         else:
@@ -106,7 +111,7 @@ idf_build_set_property(MINIMAL_BUILD ON)
 list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../game_sdk")
 """
     if profile:
-        config += 'set(PROJECT_VER "dev-' + metadata["source_sha256"][:12] + '")\n'
+        config += 'set(PROJECT_VER "' + app_label(metadata) + '")\n'
     config += f"project({project})\n"
     if play_source is None:
         config += 'target_link_options(flight.elf PRIVATE "-Wl,--wrap=game_profile_commit" "-Wl,--wrap=launcher_eeprom_init")\n'
@@ -132,6 +137,35 @@ def validate_image(image, limit=MAX_APP):
     return sha
 
 
+def app_label(metadata):
+    return "dev-" + metadata["source_sha256"][:12] + "-" + metadata["hardware"]
+
+
+def contains_lcd(data, metadata):
+    # JD9853 unlock command, followed by a packed sequence of <B32sBH steps.
+    # Match the entire table, including row order, zero padding and delays.
+    n = 36 * metadata["lcd_init_steps"]
+    for match in re.finditer(b"\xdf\x98\x53", data):
+        table = data[match.start():match.start() + n]
+        if len(table) == n and hashlib.sha256(table).hexdigest() == metadata["lcd_init_sha256"]:
+            return True
+    return False
+
+
+def matched_panels(data):
+    spec = kits.manifest(kits.BUNDLED)
+    return [name for name, lcd in spec["panels"].items() if contains_lcd(data, lcd)]
+
+
+def identify(image):
+    """Identify a known init table only. An app cannot establish the device's layout."""
+    sha = validate_image(image)
+    data = image.read_bytes()
+    matches = matched_panels(data)
+    return dict(file=str(image), sha256=sha, matched_tables=matches, device="NOT RUN",
+                note="仅识别独立应用中已知的初始化表。未命中或命中多表时需查源工程。板号和分区另核。")
+
+
 def build(out, session=None, *, print_report=True):
     cmd, env = session or resolve_idf()
     metadata = json.loads((out / "level.json").read_text(encoding="utf-8"))
@@ -155,11 +189,13 @@ def build(out, session=None, *, print_report=True):
         if sector_sha != metadata["expected_partition_sha256"]:
             raise ValueError("生成的分区表与 M1 V1.1 参考布局不同，请检查套件版本")
         header = image.read_bytes()
+        if not contains_lcd(header, metadata) or matched_panels(header) != [metadata["panel"]]:
+            raise ValueError("应用内 JD9853 初始化表与目标屏参不符")
         app_version = header[48:80].split(b"\0")[0].decode("ascii")
         if (header[80:112].split(b"\0")[0] != b"authored_play"
-                or app_version != "dev-" + metadata["source_sha256"][:12]):
+                or app_version != app_label(metadata)):
             raise ValueError("应用名称或内嵌的源码版本不符")
-        metadata.update(app_version=app_version, partition_sector_sha256=sector_sha)
+        metadata.update(app_version=app_version, lcd_verified=True, partition_sector_sha256=sector_sha)
     if "source_sha256" in metadata and digest(out / "game0/main/play.c") != metadata["source_sha256"]:
         raise ValueError("工程副本与原始源码摘要不一致")
     report = dict(metadata, target="esp32s3", idf=VERSION, file=str(image), bytes=image.stat().st_size,
@@ -174,7 +210,12 @@ def build(out, session=None, *, print_report=True):
 def preflight(args, target, *, built=None):
     checks, session = {}, None
     if target in ("build", "all"):
-        checks["kit"] = kits.check("kit", args.kit)
+        checks["kit"] = kits.check("kit", args.kit, args.hardware)
+        kit = checks["kit"]
+        if (kit["status"] == "FOUND" and kit["source"] == "env" and "hardware" not in kit
+                and not getattr(args, "title", None)):
+            kit.update(status="INCOMPATIBLE", detail="M1_KIT 指向旧套件，不能自动选择旧版引脚",
+                       next="使用 --kit sdk/m1 和 --hardware，或明确指定已核实的旧版 --kit")
         try:
             session = resolve_idf()
             checks["idf"] = dict(status="FOUND", version=VERSION, path=session[1]["IDF_PATH"])
@@ -260,7 +301,7 @@ def preview_image(args, image, out, title):
 def build_source(args):
     paths, session = preflight(args, "build")
     if args.title:
-        if kits.profile(paths["kit"]):
+        if kits.profile(paths["kit"], args.hardware):
             raise ValueError("内置 SDK 仅用于单文件 --source，双轨飞行 --title 请指定配套完整版 --kit")
         kits.check_headers(paths["kit"] / "game_sdk", kits.FLIGHT_HEADERS)
     out = fresh_output(args.out)
@@ -270,7 +311,7 @@ def build_source(args):
         if (out / "preview.sha256").exists() or (out / "game0/main/level.h").read_text() != expected:
             raise ValueError("已有其他或已确认的工程，请改用新目录")
     else:
-        generate(paths["kit"], out, args.title, args.chart, args.source)
+        generate(paths["kit"], out, args.title, args.chart, args.source, args.hardware)
     image = build(out, session)
     if args.preview:
         print(f"已生成并保留应用候选 {image}，接下来单独检查固件预览。", flush=True)
@@ -296,6 +337,9 @@ def main(argv):
         argv = legacy + ["--out", argv[0]] + argv[2:]
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
+    commands.add_parser("hardware", help="列出仓内已登记硬件，无需连接设备")
+    probe = commands.add_parser("identify", help="核对已有应用 BIN 内的已知屏参，无需 IDF")
+    probe.add_argument("--bin", type=Path, required=True)
     doctor = commands.add_parser("doctor")
     doctor.add_argument("--target", choices=("build", "preview", "all"), default="all")
     create = commands.add_parser("build")
@@ -309,6 +353,7 @@ def main(argv):
     view.add_argument("--bin", type=Path, required=True)
     for item in (create, doctor):
         item.add_argument("--kit", type=Path)
+        item.add_argument("--hardware", help="随仓套件必须指定目标，运行 flow.py hardware 查看")
     for item in (view, create, doctor):
         item.add_argument("--panel", type=Path)
         item.add_argument("--runtime", type=Path)
@@ -320,7 +365,13 @@ def main(argv):
     install.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     args.legacy = positional
-    if args.mode == "doctor":
+    if args.mode == "identify":
+        print(json.dumps(identify(args.bin), ensure_ascii=False, indent=2))
+    elif args.mode == "hardware":
+        spec = kits.manifest(kits.BUNDLED)
+        rows = [kits.describe(kits.inspect("kit", kits.BUNDLED, key)) for key in spec["profiles"]]
+        print(json.dumps(dict(current=spec["current"], profiles=rows), ensure_ascii=False, indent=2))
+    elif args.mode == "doctor":
         preflight(args, args.target)
     elif args.mode == "build":
         if (args.title is None) != (args.chart is None):

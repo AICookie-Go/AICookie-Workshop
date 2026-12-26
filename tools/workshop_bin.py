@@ -39,7 +39,7 @@ def select_source(app, name):
     return source
 
 
-def build(name):
+def build(name, hardware):
     app = Path.cwd().resolve()
     if (os.getenv("AICOOKIE_LITE") != "1" or MODULE.parent != app
             or Path(os.environ.get("M1_OUTPUT", "")).resolve() != app.parent / "builds"):
@@ -53,11 +53,11 @@ def build(name):
     sys.path.insert(0, str(MODULE / "tools/m1_play"))
     import flow
     kit = MODULE / "sdk/m1"
-    if not flow.kits.inspect("kit", kit):
+    if not flow.kits.inspect("kit", kit, hardware=hardware):
         raise ValueError("需要 M1 V1.1 Game SDK")
     session = flow.resolve_idf()
     out = app.parent / "builds" / secrets.token_hex(5)
-    flow.generate(kit, out, play_source=source)
+    flow.generate(kit, out, play_source=source, hardware=hardware)
     try:
         image = flow.build(out, session, print_report=False)
     except ValueError as exc:
@@ -74,7 +74,9 @@ def build(name):
     data = json.loads(report.read_bytes())
     if data["source_sha256"] != before or digest(source) != before:
         raise ValueError("构建期间作品已更改，请在保存后重新出包")
-    result = out / (source.stem + ".bin")
+    if data["hardware"] != hardware:
+        raise ValueError("出包硬件与所选目标不同，请核对构建模块")
+    result = out / f"{source.stem}-{hardware}.bin"
     shutil.copyfile(image, result)
     if digest(result) != data["sha256"]:
         raise ValueError("交付文件核对失败")
@@ -82,13 +84,13 @@ def build(name):
                 api_sha256=digest(MODULE / api), module_sha256=digest(MODULE / "module.json"))
     report.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(data, ensure_ascii=False), flush=True)
-    print(f"M1 V1.1 应用 BIN 校验通过，{data['bytes']} 字节，未连接设备。\n{result}\n{report}")
+    print(f"{hardware} · {data['panel_model']} · 应用 BIN 校验通过，{data['bytes']} 字节，未连接设备。\n{result}\n{report}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("用法  bin ideas/my-game.c")
+    if len(sys.argv) != 4 or sys.argv[2] != "--hardware" or not sys.argv[3]:
+        sys.exit("用法  bin ideas/my-game.c --hardware <目标编号>")
     try:
-        build(sys.argv[1])
+        build(sys.argv[1], sys.argv[3])
     except (OSError, ValueError, RuntimeError) as exc:
         sys.exit(f"M1 · {exc}")

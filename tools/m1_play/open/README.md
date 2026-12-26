@@ -4,11 +4,11 @@
 
 ## 从同一份源码出包
 
-在仓库根目录运行以下命令。第一条在电脑上回放秒表用例，第二条需要 ESP-IDF 6.0.1，生成独立应用 BIN。
+先按[设备选择表](../../../M1-BUILD.md#核对设备)核实硬件，以下示例只适用于 1.2.1 IPS。在仓库根目录运行以下命令。第一条在电脑上回放秒表用例，第二条需要 ESP-IDF 6.0.1，生成独立应用 BIN。
 
 ```sh
 python3 tools/creator.py test examples/original/stopwatch.c
-python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c
+python3 tools/m1_play/flow.py build --source examples/original/stopwatch.c --hardware m1-121-ips
 ```
 
 换成自己的作品时，把第二条命令中的文件换成实际路径。只修改作品的 `play_init()`、`play_tick()` 及相关业务代码。生成的工程是副本，构建报告和后续验证见[构建与测试](../../../docs/development/engineering/build-and-test.md)。联调包不含 Launcher，不能当作整机镜像写入。

@@ -15,7 +15,7 @@
 
 **继续改**　打开原活动目录，直接用 `run`。本文的 `run …` 在 Mac 前加 `bash start.sh`，在 Windows 前加 `& .\start.ps1`。参数中的路径从工程内部计算，例如 `bash start.sh run tools/creator.py check ideas/light-box.c`。子目录文档或交接指令中的 `python3` 用同一入口加 `run` 替换。
 
-**生成应用**　确认目标为 M1 V1.1 后，按[构建技能](../../skills/play-build/SKILL.md)从最外层运行 `bash start.sh bin ideas/foo.c` 或 `& .\start.ps1 bin ideas/foo.c`。将 `foo.c` 换成实际作品名。v0.3.0 入口或单独解压的旧工程按[升级说明](engineering/environment-setup.md#旧版工程如何升级)处理。不要用内层旧命令出包。
+**生成应用**　按[硬件选择表](../../M1-BUILD.md#核对设备)确认硬件后（例为 1.2.1 IPS），按[构建技能](../../skills/play-build/SKILL.md)从最外层运行 `bash start.sh bin ideas/foo.c --hardware m1-121-ips` 或 `& .\start.ps1 bin ideas/foo.c --hardware m1-121-ips`。将 `foo.c` 换成实际作品名。v0.3.0 入口或单独解压的旧工程按[升级说明](engineering/environment-setup.md#旧版工程如何升级)处理。不要用内层旧命令出包。
 
 **已有独立解压的旧工程**　原来就在工程内使用 `bash tools/workshop.sh` 或 `& .\tools\workshop.ps1` 的作者，可在原工程根目录继续用这些命令加 `run …`。无需搬动或覆盖旧工程。
 

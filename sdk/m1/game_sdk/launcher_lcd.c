@@ -104,7 +104,16 @@ static void fill_screen(uint16_t color)
     gpio_set_level(BOARD_LCD_CS, 1);
 }
 
-// 附件 C_TEST_JD9853 序列 + 横屏 MADCTL（原文件未含 0x36）
+// Same SPI wiring, different JD9853 power and gamma settings. Never infer a
+// panel from the board revision, or silently fall back to the TN sequence.
+#if defined(AICOOKIE_LCD_JD9853_TN) == defined(AICOOKIE_LCD_JD9853_IPS)
+#error "Select exactly one JD9853 panel for this build"
+#elif defined(AICOOKIE_LCD_JD9853_TN) && AICOOKIE_LCD_JD9853_TN != 1
+#error "AICOOKIE_LCD_JD9853_TN must be 1"
+#elif defined(AICOOKIE_LCD_JD9853_IPS) && AICOOKIE_LCD_JD9853_IPS != 1
+#error "AICOOKIE_LCD_JD9853_IPS must be 1"
+#endif
+
 typedef struct {
     uint8_t cmd;
     uint8_t data[32];
@@ -112,35 +121,11 @@ typedef struct {
     uint16_t delay_ms;
 } lcd_init_step_t;
 
-static const lcd_init_step_t init_steps[] = {
-    {0xDF, {0x98, 0x53}, 2, 0},
-    {0xDE, {0x00}, 1, 0},
-    {0xB2, {0x23}, 1, 0},
-    {0xB7, {0x00, 0x2D, 0x00, 0x55}, 4, 0},
-    {0xBB, {0x03, 0x2B, 0x55, 0x73, 0x7F, 0xF0}, 6, 0},
-    {0xC0, {0x33, 0xA3}, 2, 0},
-    {0xC1, {0x16}, 1, 0},  // REV=1 TN Panel
-    {0xC3, {0x7D, 0x07, 0x14, 0x06, 0xCB, 0x72, 0x6C, 0x77}, 8, 0},
-    {0xC4, {0x00, 0x00, 0xA0, 0x79, 0x0C, 0x0A, 0x16, 0x79, 0x0C, 0x0A, 0x16, 0x82}, 12, 0},  // LN=320
-    {0xC8, {0x3F, 0x39, 0x2C, 0x1D, 0x1A, 0x1B, 0x17, 0x19, 0x1C, 0x1D, 0x1E, 0x1C,
-            0x1D, 0x1E, 0x1E, 0x00, 0x3F, 0x39, 0x2C, 0x1D, 0x1A, 0x1B, 0x17, 0x19,
-            0x1C, 0x1D, 0x1E, 0x1C, 0x1D, 0x1E, 0x1E, 0x00}, 32, 0},
-    {0xD0, {0x04, 0x06, 0x68, 0x0F, 0x00}, 5, 0},
-    {0xD7, {0x00, 0x20}, 2, 0},  // SPI3W_2DL_EN
-    {0xE6, {0x14}, 1, 0},
-    {0xDE, {0x01}, 1, 0},
-    {0xB7, {0x03, 0x13, 0xEF, 0x38, 0x38}, 5, 0},
-    {0xC1, {0x55, 0x15, 0xC8}, 3, 0},
-    {0xC2, {0x06, 0x3A, 0xC7}, 3, 0},
-    {0xC4, {0x72, 0x12}, 2, 0},
-    {0xC5, {0x01}, 1, 0},
-    {0xBE, {0x00}, 1, 0},
-    {0xDE, {0x00}, 1, 0},
-    {0x35, {0x00}, 1, 0},  // TE on
-    {0x3A, {0x05}, 1, 0},  // RGB565
-    {0x36, {LAUNCHER_LCD_MADCTL}, 1, 0},  // 横屏（初始值，运行期可经 set_flip 切换）
-    {0x11, {0}, 0, 120},  // Sleep Out（Display On 在画面就绪后单独发）
-};
+#if defined(AICOOKIE_LCD_JD9853_TN)
+#include "jd9853_tn.h"
+#elif defined(AICOOKIE_LCD_JD9853_IPS)
+#include "jd9853_ips.h"
+#endif
 
 bool launcher_lcd_init(void)
 {
@@ -204,7 +189,7 @@ bool launcher_lcd_init(void)
     if (transfer_failed) return false;
     // 此处不开背光、不发 Display On——屏保持黑；由玩法在首帧 flush 后
     // 调 launcher_lcd_display_on() 开显示+背光；未调用前屏全程不亮。
-    ESP_LOGI(TAG, "屏初始化成功：JD9853 320x240 横屏（显示待 launcher_lcd_display_on）");
+    ESP_LOGI(TAG, "屏初始化成功：%s 320x240 横屏（显示待 launcher_lcd_display_on）", LCD_PANEL_NAME);
     return true;
 }
 
